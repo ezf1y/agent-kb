@@ -1,0 +1,96 @@
+# agent-kb
+
+一个面向个人学习资料与文档的代码优先 RAG / Agent 项目。目标是把文档导入、切分、检索、带来源回答和工具调用的完整链路自己实现出来，而不是只拖拽工作流。
+
+## 项目目标
+
+最小可用版本（MVP）的链路：
+
+```text
+本地文档 -> 文本切分 -> 检索相关片段 -> 生成带来源的回答
+```
+
+第一版先支持纯文本和 Markdown；PDF、更多文件格式、Web 界面、多 Agent 和复杂部署放到后续迭代。
+
+## 当前进度
+
+- [x] Python 虚拟环境与依赖安装
+- [x] FastAPI 项目骨架和 `GET /health`
+- [x] 文本滑窗切分器 `app/chunking.py`
+- [x] pytest 单元测试
+- [ ] 文档加载与入库接口
+- [ ] Embedding、向量存储与 Top-k 检索
+- [ ] 接入 LLM，生成带引用的回答
+- [ ] Agent 工具调用、评测与部署
+
+## 技术栈
+
+- Python 3.11
+- FastAPI、Uvicorn
+- pytest
+- 后续计划：文档解析、Embedding、向量检索、LLM API、Docker
+
+## 快速开始
+
+在 Windows PowerShell 中，从项目根目录运行：
+
+```powershell
+..venvScriptspython.exe -m uvicorn app.main:app --reload
+```
+
+启动后可访问：
+
+- 健康检查：http://127.0.0.1:8000/health
+- 接口文档：http://127.0.0.1:8000/docs
+
+`/health` 应返回：
+
+```json
+{"status":"ok","service":"agent-kb"}
+```
+
+## 运行测试
+
+```powershell
+..venvScriptspython.exe -m pytest -q
+```
+
+## 目录结构
+
+```text
+agent-kb/
+  app/
+    __init__.py
+    main.py           FastAPI 入口与 /health
+    chunking.py       文本滑窗切分器
+  tests/
+    test_chunking.py  切分器单元测试
+  .gitignore
+  README.md
+```
+
+## 文本切分器
+
+当前提供纯 Python 函数：
+
+```python
+split_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]
+```
+
+行为约定：
+
+- 空字符串或只含空白字符的文本返回空列表；
+- 文本长度不超过 `chunk_size` 时返回只含原文本的一个片段；
+- 超长文本按 `chunk_size` 切分，相邻片段重叠 `overlap` 个字符；
+- `chunk_size <= 0`、`overlap < 0` 或 `overlap >= chunk_size` 时抛出 `ValueError`。
+
+切分器目前只处理字符窗口，不涉及语义分段、标题识别或 token 计数；这些属于后续迭代。
+
+## 评测与验收目标
+
+后续每增加一层能力，都留下可复现的证据：
+
+- 有可运行的接口和测试；
+- 用固定问题集记录检索命中率和回答质量；
+- 记录失败案例、响应延迟和已知限制；
+- 只使用公开文档、脱敏样例或自己编写的数据，不提交公司代码、客户资料和 API Key。

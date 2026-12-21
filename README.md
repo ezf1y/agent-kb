@@ -18,6 +18,7 @@
 - [x] FastAPI 项目骨架和 `GET /health`
 - [x] 文本滑窗切分器 `app/chunking.py`
 - [x] pytest 单元测试
+- [x] `.txt` / `.md` 本地文档加载器 `app/documents.py`
 - [ ] 文档加载与入库接口
 - [ ] Embedding、向量存储与 Top-k 检索
 - [ ] 接入 LLM，生成带引用的回答
@@ -63,8 +64,10 @@ agent-kb/
     __init__.py
     main.py           FastAPI 入口与 /health
     chunking.py       文本滑窗切分器
+    documents.py      本地 .txt / .md 文档加载器
   tests/
     test_chunking.py  切分器单元测试
+    test_documents.py 文档加载器单元测试
   .gitignore
   README.md
 ```
@@ -85,6 +88,15 @@ split_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]
 - `chunk_size <= 0`、`overlap < 0` 或 `overlap >= chunk_size` 时抛出 `ValueError`。
 
 切分器目前只处理字符窗口，不涉及语义分段、标题识别或 token 计数；这些属于后续迭代。
+
+## 文档加载器
+
+`app/documents.py` 目前支持两种用法：
+
+- `load_document(path)`：读取单个 `.txt` 或 `.md` 文件，返回 `{"source": 文件名, "text": 文本}`；
+- `load_documents(root)`：递归读取目录下的 `.txt` / `.md`，忽略其他文件，按相对路径排序返回文档列表。
+
+读取时使用 `utf-8-sig`，可兼容带 BOM 的 UTF-8 文件。文档加载器只负责把文件变成文本，尚未切分或建立索引；下一步会把 `load_documents` 的输出传给 `split_text`，形成“文档 → 片段”的处理链路。
 
 ## 评测与验收目标
 

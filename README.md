@@ -21,7 +21,7 @@
 - [x] `.txt` / `.md` 本地文档加载器 `app/documents.py`
 - [x] 文档加载 → 切分 → 带 source / chunk_index 的片段列表 `app/ingest.py`
 - [x] 无外部依赖的 BM25 关键词检索 baseline `app/retrieval.py`
-- [ ] 文档入库 API 路由
+- [x] FastAPI 接口：`POST /ingest` 与 `POST /search`
 - [ ] Embedding、向量存储与 Top-k 检索
 - [ ] 接入 LLM，生成带引用的回答
 - [ ] Agent 工具调用、评测与部署
@@ -74,6 +74,7 @@ agent-kb/
     test_documents.py 文档加载器单元测试
     test_ingest.py    入库管线单元测试
     test_retrieval.py 检索单元测试
+    test_api.py       API 逻辑单元测试
   .gitignore
   README.md
 ```
@@ -138,6 +139,33 @@ results = index.search("RAG 如何检索文档", top_k=3)
 ```
 
 每条结果保留 `source`、`chunk_index`、`text`，并增加 `score`。当前分词规则会把英文单词和数字转小写，并把连续中文切成相邻两字组合（bigram），适合作为不依赖额外模型或网络服务的 baseline。它还不是语义向量检索，后续会和 Embedding 检索做对比。
+
+## API
+
+先调用 `/ingest` 把文档片段装入当前进程的内存索引：
+
+```json
+POST /ingest
+{
+  "documents": [
+    {"source": "rag.md", "text": "RAG 使用向量检索查找相关文档。"}
+  ],
+  "chunk_size": 500,
+  "overlap": 50
+}
+```
+
+再调用 `/search` 检索 Top-k 片段：
+
+```json
+POST /search
+{
+  "query": "RAG 如何检索文档",
+  "top_k": 3
+}
+```
+
+每次 `/ingest` 会替换当前进程中的旧索引；索引只存在内存里，重启服务后需要重新导入。当前 `/search` 使用 BM25 关键词检索，不是语义向量检索。
 
 ## 评测与验收目标
 

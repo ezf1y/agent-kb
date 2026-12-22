@@ -23,6 +23,7 @@
 - [x] 无外部依赖的 BM25 关键词检索 baseline `app/retrieval.py`
 - [x] FastAPI 接口：`POST /ingest` 与 `POST /search`
 - [x] 固定评测语料：6 篇原创文档 + 17 个问题
+- [x] 可复用的 BM25 评测脚本与基线结果文件
 - [ ] Embedding、向量存储与 Top-k 检索
 - [ ] 接入 LLM，生成带引用的回答
 - [ ] Agent 工具调用、评测与部署
@@ -176,6 +177,14 @@ POST /search
 ## 固定评测集与 BM25 基线
 
 `data/docs/` 下有 6 篇原创短文，`eval/questions.json` 包含 13 个事实题、2 个语义改写题和 2 个知识库无法回答的干扰题。在 `chunk_size=500, overlap=50` 下，当前 BM25 的一次基线结果为：15 道可回答题 Hit@1 = 13/15、Hit@3 = 15/15、MRR@3 ≈ 0.911；两道不可回答题仍会返回一些关键词重合片段，说明 BM25 无法判断“检索到的材料是否足以回答问题”。这些结果用于和后续 Embedding、混合检索及 LLM 回答对比。
+
+重新运行评测并生成完整结果：
+
+```powershell
+..venvScriptspython.exe evalevaluate_retrieval.py
+```
+
+结果写入 `eval/results/bm25_baseline.json`，包含每个问题的排名、返回来源和分数。
 
 ## 评测与验收目标
 

@@ -20,3 +20,11 @@
 - 语义改写题（q14、q15）的失败案例。
 
 接入 LLM 生成后，再评估回答正确性、是否只依据检索上下文、引用是否支持结论。修改 chunking、分词、Embedding 或提示词后，请使用同一套问题重新记录结果。
+
+运行当前 BM25 评测：
+
+```powershell
+..venvScriptspython.exe evalevaluate_retrieval.py
+```
+
+结果写入 `eval/results/bm25_baseline.json`，包含汇总指标和每个问题的 Top-k 来源、分数。可用 `--chunk-size`、`--overlap`、`--top-k` 或 `--output` 覆盖默认参数。

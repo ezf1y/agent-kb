@@ -1,0 +1,357 @@
+{
+  "metrics": {
+    "answerable_count": 15,
+    "hit_at_1": 0.8666666666666667,
+    "hit_at_k": 1.0,
+    "mrr_at_k": 0.9111111111111112,
+    "unanswerable_count": 2,
+    "unanswerable_returned_any": 2
+  },
+  "details": [
+    {
+      "id": "q01",
+      "category": "factual",
+      "question": "RAG 的中文全称是什么？它的基本流程是什么？",
+      "answerable": true,
+      "expected_sources": [
+        "01-rag-overview.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "01-rag-overview.md",
+        "03-bm25.md",
+        "06-agent-and-evaluation.md"
+      ],
+      "returned_scores": [
+        13.409344678731067,
+        8.14303141249565,
+        5.631102706415417
+      ]
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "question": "为什么企业可以用 RAG 接入内部文档，而不必重新训练大模型？",
+      "answerable": true,
+      "expected_sources": [
+        "01-rag-overview.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "01-rag-overview.md",
+        "05-agent-kb-api.md",
+        "06-agent-and-evaluation.md"
+      ],
+      "returned_scores": [
+        18.970828345091597,
+        6.359949059872245,
+        5.399659675733316
+      ]
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "question": "chunk_size 和 overlap 分别控制什么？",
+      "answerable": true,
+      "expected_sources": [
+        "02-chunking.md"
+      ],
+      "rank": 3,
+      "returned_sources": [
+        "05-agent-kb-api.md",
+        "05-agent-kb-api.md",
+        "02-chunking.md"
+      ],
+      "returned_scores": [
+        6.3273007261502014,
+        5.477359929685104,
+        4.35137537865785
+      ]
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "question": "文本块切得太大或太小各有什么问题？",
+      "answerable": true,
+      "expected_sources": [
+        "02-chunking.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "02-chunking.md",
+        "01-rag-overview.md",
+        "04-embeddings-and-vector-search.md"
+      ],
+      "returned_scores": [
+        9.282927448759823,
+        3.259688307980565,
+        2.964262792655788
+      ]
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "question": "agent-kb 为每个片段保存了哪些元数据？",
+      "answerable": true,
+      "expected_sources": [
+        "02-chunking.md",
+        "05-agent-kb-api.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "05-agent-kb-api.md",
+        "06-agent-and-evaluation.md",
+        "02-chunking.md"
+      ],
+      "returned_scores": [
+        8.699741198783473,
+        7.477433106640765,
+        6.926712827921317
+      ]
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "question": "BM25 中的 k1 和 b 分别控制什么？",
+      "answerable": true,
+      "expected_sources": [
+        "03-bm25.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "03-bm25.md",
+        "05-agent-kb-api.md",
+        "05-agent-kb-api.md"
+      ],
+      "returned_scores": [
+        11.74514879244901,
+        5.914643097125756,
+        3.982730682518615
+      ]
+    },
+    {
+      "id": "q07",
+      "category": "factual",
+      "question": "BM25 的分数可以直接解释为相关概率吗？",
+      "answerable": true,
+      "expected_sources": [
+        "03-bm25.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "03-bm25.md",
+        "05-agent-kb-api.md",
+        "03-bm25.md"
+      ],
+      "returned_scores": [
+        16.180709364887726,
+        4.578159560369198,
+        3.9839996754957907
+      ]
+    },
+    {
+      "id": "q08",
+      "category": "factual",
+      "question": "为什么 BM25 通常会给稀有词更高的权重？",
+      "answerable": true,
+      "expected_sources": [
+        "03-bm25.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "03-bm25.md",
+        "01-rag-overview.md",
+        "06-agent-and-evaluation.md"
+      ],
+      "returned_scores": [
+        4.210546781390114,
+        2.8040052937249875,
+        2.1938089193523744
+      ]
+    },
+    {
+      "id": "q09",
+      "category": "factual",
+      "question": "Embedding 检索相比关键词检索更擅长处理什么？",
+      "answerable": true,
+      "expected_sources": [
+        "04-embeddings-and-vector-search.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "04-embeddings-and-vector-search.md",
+        "03-bm25.md",
+        "05-agent-kb-api.md"
+      ],
+      "returned_scores": [
+        11.775804727815485,
+        6.64075342462614,
+        5.174993972056073
+      ]
+    },
+    {
+      "id": "q10",
+      "category": "factual",
+      "question": "调用 /ingest 后，旧的索引会怎样？服务重启后呢？",
+      "answerable": true,
+      "expected_sources": [
+        "05-agent-kb-api.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "05-agent-kb-api.md",
+        "05-agent-kb-api.md",
+        "04-embeddings-and-vector-search.md"
+      ],
+      "returned_scores": [
+        15.761403613074823,
+        8.104187645669606,
+        3.211629336897256
+      ]
+    },
+    {
+      "id": "q11",
+      "category": "factual",
+      "question": "/search 返回的每条结果包含哪些字段？",
+      "answerable": true,
+      "expected_sources": [
+        "05-agent-kb-api.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "05-agent-kb-api.md",
+        "06-agent-and-evaluation.md",
+        "05-agent-kb-api.md"
+      ],
+      "returned_scores": [
+        12.450272338639824,
+        5.372342709472635,
+        3.201709922368528
+      ]
+    },
+    {
+      "id": "q12",
+      "category": "factual",
+      "question": "Agent 的基本循环包含哪几个步骤？为什么要设置最大步数？",
+      "answerable": true,
+      "expected_sources": [
+        "06-agent-and-evaluation.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "06-agent-and-evaluation.md",
+        "06-agent-and-evaluation.md",
+        "01-rag-overview.md"
+      ],
+      "returned_scores": [
+        24.799590311216104,
+        6.462385054860583,
+        3.6599453316607145
+      ]
+    },
+    {
+      "id": "q13",
+      "category": "factual",
+      "question": "评估 RAG 检索阶段可以用什么指标？Hit@k 和 MRR 各表示什么？",
+      "answerable": true,
+      "expected_sources": [
+        "06-agent-and-evaluation.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "06-agent-and-evaluation.md",
+        "01-rag-overview.md",
+        "02-chunking.md"
+      ],
+      "returned_scores": [
+        17.114811397399293,
+        8.419935721600774,
+        5.792977839183009
+      ]
+    },
+    {
+      "id": "q14",
+      "category": "paraphrase",
+      "question": "为什么不把整篇文档直接交给模型，而要拆成小块后先找相关的部分？",
+      "answerable": true,
+      "expected_sources": [
+        "02-chunking.md",
+        "01-rag-overview.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "01-rag-overview.md",
+        "02-chunking.md",
+        "03-bm25.md"
+      ],
+      "returned_scores": [
+        9.742280973135488,
+        8.008560754056735,
+        5.611631124949721
+      ]
+    },
+    {
+      "id": "q15",
+      "category": "paraphrase",
+      "question": "怎样让最终回答可以追溯依据，方便人工核查？",
+      "answerable": true,
+      "expected_sources": [
+        "01-rag-overview.md",
+        "05-agent-kb-api.md"
+      ],
+      "rank": 3,
+      "returned_sources": [
+        "06-agent-and-evaluation.md",
+        "06-agent-and-evaluation.md",
+        "01-rag-overview.md"
+      ],
+      "returned_scores": [
+        6.07785217325216,
+        5.820399141994924,
+        5.275155639038448
+      ]
+    },
+    {
+      "id": "q16",
+      "category": "unanswerable",
+      "question": "agent-kb 在合肥的办公室地址和班车路线是什么？",
+      "answerable": false,
+      "expected_sources": [],
+      "returned_sources": [
+        "03-bm25.md",
+        "05-agent-kb-api.md",
+        "06-agent-and-evaluation.md"
+      ],
+      "returned_scores": [
+        4.839365927450105,
+        4.03459795548609,
+        2.3490446533402127
+      ],
+      "returned_any": true
+    },
+    {
+      "id": "q17",
+      "category": "unanswerable",
+      "question": "NVIDIA H100 的显存容量是多少 GB？",
+      "answerable": false,
+      "expected_sources": [],
+      "returned_sources": [
+        "02-chunking.md",
+        "04-embeddings-and-vector-search.md"
+      ],
+      "returned_scores": [
+        2.9069082494718597,
+        1.8851839320460324
+      ],
+      "returned_any": true
+    }
+  ],
+  "configuration": {
+    "retriever": "bm25",
+    "chunk_size": 500,
+    "overlap": 50,
+    "top_k": 3,
+    "chunk_count": 12,
+    "question_count": 17
+  }
+}

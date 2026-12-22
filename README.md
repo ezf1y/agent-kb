@@ -20,6 +20,7 @@
 - [x] pytest 单元测试
 - [x] `.txt` / `.md` 本地文档加载器 `app/documents.py`
 - [x] 文档加载 → 切分 → 带 source / chunk_index 的片段列表 `app/ingest.py`
+- [x] 无外部依赖的 BM25 关键词检索 baseline `app/retrieval.py`
 - [ ] 文档入库 API 路由
 - [ ] Embedding、向量存储与 Top-k 检索
 - [ ] 接入 LLM，生成带引用的回答
@@ -67,10 +68,12 @@ agent-kb/
     chunking.py       文本滑窗切分器
     documents.py      本地 .txt / .md 文档加载器
     ingest.py         文档 → 带元数据片段列表的入库管线
+    retrieval.py      BM25 关键词检索 baseline
   tests/
     test_chunking.py  切分器单元测试
     test_documents.py 文档加载器单元测试
     test_ingest.py    入库管线单元测试
+    test_retrieval.py 检索单元测试
   .gitignore
   README.md
 ```
@@ -122,6 +125,19 @@ chunks = ingest_directory("data", chunk_size=500, overlap=50)
 ```
 
 `chunk_index` 从 0 开始，并且在每篇文档内重新计数。当前只生成片段列表，还没有 Embedding、索引或检索接口。
+
+## 检索 baseline
+
+`app/retrieval.py` 提供一个纯 Python 的 BM25 关键词检索器，先用它验证“问题 → 片段 → 来源”的链路：
+
+```python
+from app.retrieval import BM25Index
+
+index = BM25Index(chunks)
+results = index.search("RAG 如何检索文档", top_k=3)
+```
+
+每条结果保留 `source`、`chunk_index`、`text`，并增加 `score`。当前分词规则会把英文单词和数字转小写，并把连续中文切成相邻两字组合（bigram），适合作为不依赖额外模型或网络服务的 baseline。它还不是语义向量检索，后续会和 Embedding 检索做对比。
 
 ## 评测与验收目标
 

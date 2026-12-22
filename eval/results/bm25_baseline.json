@@ -16,6 +16,12 @@
       "expected_sources": [
         "01-rag-overview.md"
       ],
+      "must_include": [
+        "检索增强生成",
+        "检索",
+        "生成"
+      ],
+      "reference_answer": "RAG 是 Retrieval-Augmented Generation 的缩写，中文通常叫检索增强生成。基本流程是先检索相关材料，再把材料作为上下文交给大语言模型生成回答。",
       "rank": 1,
       "returned_sources": [
         "01-rag-overview.md",
@@ -36,6 +42,12 @@
       "expected_sources": [
         "01-rag-overview.md"
       ],
+      "must_include": [
+        "外部知识库",
+        "不要求",
+        "训练"
+      ],
+      "reference_answer": "RAG 不要求把知识库内容写进模型参数，而是让模型回答时临时参考外部文本；文档更新后通常不需要重新训练模型，还能用来源片段方便核查。",
       "rank": 1,
       "returned_sources": [
         "01-rag-overview.md",
@@ -56,6 +68,12 @@
       "expected_sources": [
         "02-chunking.md"
       ],
+      "must_include": [
+        "片段",
+        "重叠",
+        "字符"
+      ],
+      "reference_answer": "chunk_size 表示一个片段最多包含多少字符；overlap 表示相邻两个片段之间重叠多少个字符。",
       "rank": 3,
       "returned_sources": [
         "05-agent-kb-api.md",
@@ -76,6 +94,12 @@
       "expected_sources": [
         "02-chunking.md"
       ],
+      "must_include": [
+        "上下文",
+        "多个主题",
+        "token"
+      ],
+      "reference_answer": "片段太小可能缺少回答所需上下文；片段太大容易混入多个主题，使向量表示被稀释，还会增加送入模型的 token 数量。",
       "rank": 1,
       "returned_sources": [
         "02-chunking.md",
@@ -97,6 +121,12 @@
         "02-chunking.md",
         "05-agent-kb-api.md"
       ],
+      "must_include": [
+        "source",
+        "chunk_index",
+        "text"
+      ],
+      "reference_answer": "片段记录包含 source、chunk_index 和 text：source 表示来源文档，chunk_index 表示来源文档中的片段序号，text 是原始片段文本。",
       "rank": 1,
       "returned_sources": [
         "05-agent-kb-api.md",
@@ -117,6 +147,12 @@
       "expected_sources": [
         "03-bm25.md"
       ],
+      "must_include": [
+        "词频",
+        "饱和",
+        "长度归一化"
+      ],
+      "reference_answer": "k1 控制词频增长的饱和速度；b 控制文档长度归一化的强度，b=0 不做长度归一化，b=1 完全按长度归一化。",
       "rank": 1,
       "returned_sources": [
         "03-bm25.md",
@@ -137,6 +173,12 @@
       "expected_sources": [
         "03-bm25.md"
       ],
+      "must_include": [
+        "不是概率",
+        "排名",
+        "同一查询"
+      ],
+      "reference_answer": "不能。BM25 分数是相对相关性分数，不是概率，通常只适合在同一个查询下比较不同片段的排名。",
       "rank": 1,
       "returned_sources": [
         "03-bm25.md",
@@ -157,6 +199,12 @@
       "expected_sources": [
         "03-bm25.md"
       ],
+      "must_include": [
+        "IDF",
+        "区分",
+        "常见"
+      ],
+      "reference_answer": "因为一个词出现在越少的文档中，越能区分文档；几乎每篇文档都有的常见词区分能力弱，所以 IDF 权重较低。",
       "rank": 1,
       "returned_sources": [
         "03-bm25.md",
@@ -177,6 +225,12 @@
       "expected_sources": [
         "04-embeddings-and-vector-search.md"
       ],
+      "must_include": [
+        "同义",
+        "语义",
+        "跨语言"
+      ],
+      "reference_answer": "Embedding 检索更擅长处理同义改写、概念相近的问题和跨语言表达，关注整体语义而不是只看字面词项是否重合。",
       "rank": 1,
       "returned_sources": [
         "04-embeddings-and-vector-search.md",
@@ -197,6 +251,12 @@
       "expected_sources": [
         "05-agent-kb-api.md"
       ],
+      "must_include": [
+        "替换",
+        "内存",
+        "重新导入"
+      ],
+      "reference_answer": "每次调用 /ingest 都会替换当前进程中的旧索引；索引只保存在内存中，服务重启后需要重新导入文档。",
       "rank": 1,
       "returned_sources": [
         "05-agent-kb-api.md",
@@ -217,6 +277,13 @@
       "expected_sources": [
         "05-agent-kb-api.md"
       ],
+      "must_include": [
+        "source",
+        "chunk_index",
+        "text",
+        "score"
+      ],
+      "reference_answer": "每条结果包含 source、chunk_index、text 和 score，分别表示来源文档、片段序号、片段原文和 BM25 分数。",
       "rank": 1,
       "returned_sources": [
         "05-agent-kb-api.md",
@@ -237,6 +304,13 @@
       "expected_sources": [
         "06-agent-and-evaluation.md"
       ],
+      "must_include": [
+        "计划",
+        "工具",
+        "最大步数",
+        "无限循环"
+      ],
+      "reference_answer": "基本循环是观察目标和状态、计划、选择并调用工具、读取结果，再决定继续调用工具还是给出回答。设置最大步数、超时和错误处理可以避免陷入无限循环或长时间不返回。",
       "rank": 1,
       "returned_sources": [
         "06-agent-and-evaluation.md",
@@ -257,6 +331,13 @@
       "expected_sources": [
         "06-agent-and-evaluation.md"
       ],
+      "must_include": [
+        "Hit@k",
+        "MRR",
+        "前 k",
+        "倒数"
+      ],
+      "reference_answer": "可以使用 Hit@k 和 MRR。Hit@k 表示正确来源是否出现在前 k 个结果中；MRR 是第一个相关结果排名倒数的平均值，越接近 1 表示相关结果越靠前。",
       "rank": 1,
       "returned_sources": [
         "06-agent-and-evaluation.md",
@@ -278,6 +359,13 @@
         "02-chunking.md",
         "01-rag-overview.md"
       ],
+      "must_include": [
+        "片段",
+        "检索",
+        "上下文",
+        "token"
+      ],
+      "reference_answer": "RAG 通常以片段为单位检索；整篇文档太大，会混入多个主题、增加 token，而合理切分后可以只把与问题相关的片段作为上下文。",
       "rank": 1,
       "returned_sources": [
         "01-rag-overview.md",
@@ -299,6 +387,12 @@
         "01-rag-overview.md",
         "05-agent-kb-api.md"
       ],
+      "must_include": [
+        "来源",
+        "引用",
+        "source"
+      ],
+      "reference_answer": "让系统返回检索片段的 source 等来源信息，并在回答中标注引用来源，用户就可以回溯到原始文档片段进行核查。",
       "rank": 3,
       "returned_sources": [
         "06-agent-and-evaluation.md",
@@ -317,6 +411,8 @@
       "question": "agent-kb 在合肥的办公室地址和班车路线是什么？",
       "answerable": false,
       "expected_sources": [],
+      "must_include": [],
+      "reference_answer": "知识库没有提供办公室地址或班车路线，应该明确说明缺少依据。",
       "returned_sources": [
         "03-bm25.md",
         "05-agent-kb-api.md",
@@ -335,6 +431,8 @@
       "question": "NVIDIA H100 的显存容量是多少 GB？",
       "answerable": false,
       "expected_sources": [],
+      "must_include": [],
+      "reference_answer": "当前知识库没有介绍 NVIDIA H100 的显存容量，不应猜测回答。",
       "returned_sources": [
         "02-chunking.md",
         "04-embeddings-and-vector-search.md"

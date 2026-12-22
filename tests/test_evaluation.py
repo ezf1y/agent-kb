@@ -14,6 +14,8 @@ def test_evaluation_computes_hit_and_mrr_metrics():
             "category": "factual",
             "answerable": True,
             "expected_sources": ["rag.md"],
+            "must_include": ["RAG", "检索"],
+            "reference_answer": "RAG 使用检索增强生成。",
         },
         {
             "id": "q2",
@@ -39,3 +41,6 @@ def test_evaluation_computes_hit_and_mrr_metrics():
     assert report["metrics"]["mrr_at_k"] == 1.0
     assert report["metrics"]["unanswerable_count"] == 1
     assert any(detail["id"] == "q3" for detail in report["details"])
+    first = report["details"][0]
+    assert first["reference_answer"] == "RAG 使用检索增强生成。"
+    assert first["must_include"] == ["RAG", "检索"]

@@ -44,3 +44,7 @@ def test_evaluation_computes_hit_and_mrr_metrics():
     first = report["details"][0]
     assert first["reference_answer"] == "RAG 使用检索增强生成。"
     assert first["must_include"] == ["RAG", "检索"]
+    assert first["returned_chunks"]
+    assert first["returned_chunks"][0]["source"] == "rag.md"
+    assert first["returned_chunks"][0]["text"] == "RAG 使用向量检索查找文档。"
+    assert first["returned_chunks"][0]["score"] > 0

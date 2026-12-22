@@ -29,6 +29,14 @@ def evaluate_retrieval(
     reciprocal_rank_sum = 0.0
     details: list[dict[str, Any]] = []
 
+    def serialize_result(result: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "source": result["source"],
+            "chunk_index": result["chunk_index"],
+            "text": result["text"],
+            "score": result["score"],
+        }
+
     for question in answerable:
         results = index.search(question["question"], top_k=top_k)
         sources = [result["source"] for result in results]
@@ -56,6 +64,7 @@ def evaluate_retrieval(
                 "rank": rank,
                 "returned_sources": sources,
                 "returned_scores": [result["score"] for result in results],
+                "returned_chunks": [serialize_result(result) for result in results],
             }
         )
 
@@ -72,6 +81,7 @@ def evaluate_retrieval(
                 "reference_answer": question.get("reference_answer", ""),
                 "returned_sources": [result["source"] for result in results],
                 "returned_scores": [result["score"] for result in results],
+                "returned_chunks": [serialize_result(result) for result in results],
                 "returned_any": bool(results),
             }
         )

@@ -22,6 +22,7 @@
 - [x] 文档加载 → 切分 → 带 source / chunk_index 的片段列表 `app/ingest.py`
 - [x] 无外部依赖的 BM25 关键词检索 baseline `app/retrieval.py`
 - [x] FastAPI 接口：`POST /ingest` 与 `POST /search`
+- [x] 固定评测语料：6 篇原创文档 + 17 个问题
 - [ ] Embedding、向量存储与 Top-k 检索
 - [ ] 接入 LLM，生成带引用的回答
 - [ ] Agent 工具调用、评测与部署
@@ -75,6 +76,11 @@ agent-kb/
     test_ingest.py    入库管线单元测试
     test_retrieval.py 检索单元测试
     test_api.py       API 逻辑单元测试
+  data/
+    docs/             6 篇固定评测文档（RAG、切分、BM25、Embedding、API、Agent）
+  eval/
+    questions.json    17 个评测问题与参考答案
+    README.md         指标与问题集说明
   .gitignore
   README.md
 ```
@@ -166,6 +172,10 @@ POST /search
 ```
 
 每次 `/ingest` 会替换当前进程中的旧索引；索引只存在内存里，重启服务后需要重新导入。当前 `/search` 使用 BM25 关键词检索，不是语义向量检索。
+
+## 固定评测集与 BM25 基线
+
+`data/docs/` 下有 6 篇原创短文，`eval/questions.json` 包含 13 个事实题、2 个语义改写题和 2 个知识库无法回答的干扰题。在 `chunk_size=500, overlap=50` 下，当前 BM25 的一次基线结果为：15 道可回答题 Hit@1 = 13/15、Hit@3 = 15/15、MRR@3 ≈ 0.911；两道不可回答题仍会返回一些关键词重合片段，说明 BM25 无法判断“检索到的材料是否足以回答问题”。这些结果用于和后续 Embedding、混合检索及 LLM 回答对比。
 
 ## 评测与验收目标
 

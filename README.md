@@ -19,7 +19,8 @@
 - [x] 文本滑窗切分器 `app/chunking.py`
 - [x] pytest 单元测试
 - [x] `.txt` / `.md` 本地文档加载器 `app/documents.py`
-- [ ] 文档加载与入库接口
+- [x] 文档加载 → 切分 → 带 source / chunk_index 的片段列表 `app/ingest.py`
+- [ ] 文档入库 API 路由
 - [ ] Embedding、向量存储与 Top-k 检索
 - [ ] 接入 LLM，生成带引用的回答
 - [ ] Agent 工具调用、评测与部署
@@ -65,9 +66,11 @@ agent-kb/
     main.py           FastAPI 入口与 /health
     chunking.py       文本滑窗切分器
     documents.py      本地 .txt / .md 文档加载器
+    ingest.py         文档 → 带元数据片段列表的入库管线
   tests/
     test_chunking.py  切分器单元测试
     test_documents.py 文档加载器单元测试
+    test_ingest.py    入库管线单元测试
   .gitignore
   README.md
 ```
@@ -96,7 +99,29 @@ split_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]
 - `load_document(path)`：读取单个 `.txt` 或 `.md` 文件，返回 `{"source": 文件名, "text": 文本}`；
 - `load_documents(root)`：递归读取目录下的 `.txt` / `.md`，忽略其他文件，按相对路径排序返回文档列表。
 
-读取时使用 `utf-8-sig`，可兼容带 BOM 的 UTF-8 文件。文档加载器只负责把文件变成文本，尚未切分或建立索引；下一步会把 `load_documents` 的输出传给 `split_text`，形成“文档 → 片段”的处理链路。
+读取时使用 `utf-8-sig`，可兼容带 BOM 的 UTF-8 文件。文档加载器只负责把文件变成文本；切分和元数据组装由下一层入库管线完成。
+
+## 文档入库管线
+
+`app/ingest.py` 把前两层串起来：
+
+```python
+from app.ingest import ingest_directory
+
+chunks = ingest_directory("data", chunk_size=500, overlap=50)
+```
+
+返回的每条记录形如：
+
+```python
+{
+    "source": "notes/rag.md",
+    "chunk_index": 2,
+    "text": "第三个片段的文本……",
+}
+```
+
+`chunk_index` 从 0 开始，并且在每篇文档内重新计数。当前只生成片段列表，还没有 Embedding、索引或检索接口。
 
 ## 评测与验收目标
 

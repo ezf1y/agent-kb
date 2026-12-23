@@ -24,7 +24,7 @@
 运行当前 BM25 评测：
 
 ```powershell
-..venvScriptspython.exe evalevaluate_retrieval.py
+./.venv/Scripts/python.exe eval/evaluate_retrieval.py
 ```
 
 结果写入 `eval/results/bm25_baseline.json`，包含汇总指标和每个问题的 Top-k 来源、分数。可用 `--chunk-size`、`--overlap`、`--top-k` 或 `--output` 覆盖默认参数。

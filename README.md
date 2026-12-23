@@ -37,10 +37,17 @@
 
 ## 快速开始
 
-在 Windows PowerShell 中，从项目根目录运行：
+在 Windows PowerShell 中，从项目根目录创建虚拟环境并安装依赖：
 
 ```powershell
-..venvScriptspython.exe -m uvicorn app.main:app --reload
+python -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r requirements.txt
+```
+
+启动服务：
+
+```powershell
+./.venv/Scripts/python.exe -m uvicorn app.main:app --reload
 ```
 
 启动后可访问：
@@ -57,7 +64,7 @@
 ## 运行测试
 
 ```powershell
-..venvScriptspython.exe -m pytest -q
+./.venv/Scripts/python.exe -m pytest -q
 ```
 
 ## 目录结构
@@ -181,7 +188,7 @@ POST /search
 重新运行评测并生成完整结果：
 
 ```powershell
-..venvScriptspython.exe evalevaluate_retrieval.py
+./.venv/Scripts/python.exe eval/evaluate_retrieval.py
 ```
 
 结果写入 `eval/results/bm25_baseline.json`，包含每个问题的排名、返回来源和分数。

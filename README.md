@@ -24,7 +24,8 @@
 - [x] FastAPI 接口：`POST /ingest` 与 `POST /search`
 - [x] 固定评测语料：6 篇原创文档 + 17 个问题
 - [x] 可复用的 BM25 评测脚本与基线结果文件
-- [ ] Embedding、向量存储与 Top-k 检索
+- [x] 本地中文 Embedding 检索（BAAI/bge-small-zh-v1.5）与同集评测
+- [ ] 向量数据库与持久化索引
 - [ ] 接入 LLM，生成带引用的回答
 - [ ] Agent 工具调用、评测与部署
 
@@ -78,12 +79,14 @@ agent-kb/
     documents.py      本地 .txt / .md 文档加载器
     ingest.py         文档 → 带元数据片段列表的入库管线
     retrieval.py      BM25 关键词检索 baseline
+    embedding_retrieval.py 本地 Embedding 向量检索
   tests/
     test_chunking.py  切分器单元测试
     test_documents.py 文档加载器单元测试
     test_ingest.py    入库管线单元测试
     test_retrieval.py 检索单元测试
     test_api.py       API 逻辑单元测试
+    test_embedding_retrieval.py Embedding 检索单元测试
   data/
     docs/             6 篇固定评测文档（RAG、切分、BM25、Embedding、API、Agent）
   eval/
@@ -192,6 +195,31 @@ POST /search
 ```
 
 结果写入 `eval/results/bm25_baseline.json`，包含每个问题的排名、返回来源和分数。
+
+## Embedding 检索对比
+
+`app/embedding_retrieval.py` 使用本地 `BAAI/bge-small-zh-v1.5` 模型把查询和片段编码成归一化向量，再按余弦相似度排序。模型在首次使用时下载并缓存，后续可离线运行。用同一套 17 个问题评测：
+
+```powershell
+./.venv/Scripts/python.exe eval/evaluate_embedding.py
+```
+
+结果写入 `eval/results/embedding_bge_small_zh.json`，可与 `bm25_baseline.json` 对比。Embedding 检索解决的是同义改写和语义相近问题，不是生成答案；当前 API 默认仍使用 BM25，后续再接入混合检索和 LLM。
+
+模型已经缓存后，可以加 `--local-files-only` 完全离线运行：
+
+```powershell
+./.venv/Scripts/python.exe eval/evaluate_embedding.py --local-files-only
+```
+
+当前同一评测集上的对比结果：
+
+| 方法 | Hit@1 | Hit@3 | MRR@3 | 不可回答题仍返回片段 |
+|---|---:|---:|---:|---:|
+| BM25 | 0.8667 | 1.0000 | 0.9111 | 2/2 |
+| BGE-small-zh-v1.5 Embedding | 0.9333 | 1.0000 | 0.9556 | 2/2 |
+
+在这套很小的评测集上，Embedding 把 q03 从第 3 名提升到第 1 名，Top-1 和 MRR 更高；但两种方法在 q16、q17 这类“知识库没有答案”的问题上仍会返回相似片段，说明仅靠相似度排序不能完成拒答，后续需要阈值、重排或 LLM 依据上下文判断。
 
 ## 评测与验收目标
 

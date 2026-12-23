@@ -29,6 +29,14 @@
 
 结果写入 `eval/results/bm25_baseline.json`，包含汇总指标和每个问题的 Top-k 来源、分数。可用 `--chunk-size`、`--overlap`、`--top-k` 或 `--output` 覆盖默认参数。
 
+运行本地 Embedding 检索评测：
+
+```powershell
+./.venv/Scripts/python.exe eval/evaluate_embedding.py --local-files-only
+```
+
+结果写入 `eval/results/embedding_bge_small_zh.json`。当前 17 题基线：BM25 Hit@1=0.8667、MRR@3=0.9111；Embedding Hit@1=0.9333、MRR@3=0.9556；两者 Hit@3 均为 1.0，且都不能可靠拒答 q16/q17。
+
 ## 如何解读结果
 
 - `rank = 1`：Top-1 命中，既算 Hit@1 也计入 MRR。

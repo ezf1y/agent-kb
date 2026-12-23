@@ -1,12 +1,14 @@
 """Evaluation helpers for retrieval experiments."""
 
-from typing import Any
+from typing import Any, Protocol
 
-from app.retrieval import BM25Index
+
+class SearchIndex(Protocol):
+    def search(self, query: str, top_k: int = 3) -> list[dict[str, Any]]: ...
 
 
 def evaluate_retrieval(
-    index: BM25Index,
+    index: SearchIndex,
     questions: list[dict[str, Any]],
     *,
     top_k: int = 3,

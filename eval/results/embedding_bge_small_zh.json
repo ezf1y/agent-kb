@@ -1,0 +1,798 @@
+{
+  "metrics": {
+    "answerable_count": 15,
+    "hit_at_1": 0.9333333333333333,
+    "hit_at_k": 1.0,
+    "mrr_at_k": 0.9555555555555556,
+    "unanswerable_count": 2,
+    "unanswerable_returned_any": 2
+  },
+  "details": [
+    {
+      "id": "q01",
+      "category": "factual",
+      "question": "RAG 的中文全称是什么？它的基本流程是什么？",
+      "answerable": true,
+      "expected_sources": [
+        "01-rag-overview.md"
+      ],
+      "must_include": [
+        "检索增强生成",
+        "检索",
+        "生成"
+      ],
+      "reference_answer": "RAG 是 Retrieval-Augmented Generation 的缩写，中文通常叫检索增强生成。基本流程是先检索相关材料，再把材料作为上下文交给大语言模型生成回答。",
+      "rank": 1,
+      "returned_sources": [
+        "01-rag-overview.md",
+        "01-rag-overview.md",
+        "02-chunking.md"
+      ],
+      "returned_scores": [
+        0.6938177943229675,
+        0.5681086778640747,
+        0.538149356842041
+      ],
+      "returned_chunks": [
+        {
+          "source": "01-rag-overview.md",
+          "chunk_index": 0,
+          "text": "# RAG 基础\n\n## 什么是 RAG\n\nRAG 是 Retrieval-Augmented Generation 的缩写，中文通常叫“检索增强生成”。它的核心思路是：面对问题时，先从外部知识库中检索相关材料，再把这些材料作为上下文交给大语言模型生成回答。RAG 不要求把知识库内容写进模型参数，而是让模型在回答时临时参考外部文本。\n\n## 为什么需要 RAG\n\n大语言模型的知识来自训练语料，可能存在知识截止、无法覆盖企业内部文档、记忆不准确等问题。直接让模型回答私有或时效性问题，容易产生幻觉。RAG 把知识存放在可更新、可检查的外部文档中，文档更新后通常不需要重新训练模型；同时，检索到的片段可以作为引用来源，方便用户核查答案。\n\n## 基本流程\n\n一个典型的 RAG 系统分为离线入库和在线问答两条链路。入库阶段把文档加载、切分成较小的片段，建立检索索引；如果使用向量检索，还需要用 Embedding 模型把片段转成向量。问答阶段的流程是：把用户问题转成检索查询，找出最相关的 Top-k 片段，把片段和问题一起放进提示词，让大模型基于给定上下文回答，并尽量标注来源。\n\n## RAG 的",
+          "score": 0.6938177943229675
+        },
+        {
+          "source": "01-rag-overview.md",
+          "chunk_index": 1,
+          "text": " 片段，把片段和问题一起放进提示词，让大模型基于给定上下文回答，并尽量标注来源。\n\n## RAG 的边界\n\nRAG 并不能保证模型永远说真话。检索没找到正确材料、片段被切得不完整、上下文里混入无关内容，都会影响最终回答。因此需要分别评估检索质量和回答质量，并保留失败案例。RAG 主要改变的是模型获取信息的方式，通常不会改变模型本身的参数。\n",
+          "score": 0.5681086778640747
+        },
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 0,
+          "text": "# 文档切分与 Chunking\n\n## 什么是 Chunking\n\nChunking 是把长文档切成较小文本块的过程，每个文本块称为一个 chunk。RAG 检索通常以 chunk 为单位，而不是拿整篇文档直接匹配问题。文档先加载成纯文本，再被切成多个片段，每个片段会保留来源、序号等元数据，供后续建立索引和引用。\n\n## chunk_size 与 overlap\n\nchunk_size 表示一个片段最多包含多少个单位，本项目当前按字符数计算。overlap 表示相邻两个片段之间重叠多少个字符。如果 chunk_size 是 500、overlap 是 50，那么窗口每次向前移动 500 - 50 = 450 个字符。重叠可以让边界附近的语义在两个片段中都出现，降低一句话被切断后丢失上下文的风险。\n\n## 过大与过小\n\n片段太小，检索匹配会更精确，但单个片段可能缺少回答所需的上下文；片段太大，上下文更完整，却容易混入多个主题，使向量表示被稀释，还会增加送入模型的 token 数量。常见的起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和",
+          "score": 0.538149356842041
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "category": "factual",
+      "question": "为什么企业可以用 RAG 接入内部文档，而不必重新训练大模型？",
+      "answerable": true,
+      "expected_sources": [
+        "01-rag-overview.md"
+      ],
+      "must_include": [
+        "外部知识库",
+        "不要求",
+        "训练"
+      ],
+      "reference_answer": "RAG 不要求把知识库内容写进模型参数，而是让模型回答时临时参考外部文本；文档更新后通常不需要重新训练模型，还能用来源片段方便核查。",
+      "rank": 1,
+      "returned_sources": [
+        "01-rag-overview.md",
+        "01-rag-overview.md",
+        "02-chunking.md"
+      ],
+      "returned_scores": [
+        0.6928278207778931,
+        0.613467812538147,
+        0.5303792953491211
+      ],
+      "returned_chunks": [
+        {
+          "source": "01-rag-overview.md",
+          "chunk_index": 0,
+          "text": "# RAG 基础\n\n## 什么是 RAG\n\nRAG 是 Retrieval-Augmented Generation 的缩写，中文通常叫“检索增强生成”。它的核心思路是：面对问题时，先从外部知识库中检索相关材料，再把这些材料作为上下文交给大语言模型生成回答。RAG 不要求把知识库内容写进模型参数，而是让模型在回答时临时参考外部文本。\n\n## 为什么需要 RAG\n\n大语言模型的知识来自训练语料，可能存在知识截止、无法覆盖企业内部文档、记忆不准确等问题。直接让模型回答私有或时效性问题，容易产生幻觉。RAG 把知识存放在可更新、可检查的外部文档中，文档更新后通常不需要重新训练模型；同时，检索到的片段可以作为引用来源，方便用户核查答案。\n\n## 基本流程\n\n一个典型的 RAG 系统分为离线入库和在线问答两条链路。入库阶段把文档加载、切分成较小的片段，建立检索索引；如果使用向量检索，还需要用 Embedding 模型把片段转成向量。问答阶段的流程是：把用户问题转成检索查询，找出最相关的 Top-k 片段，把片段和问题一起放进提示词，让大模型基于给定上下文回答，并尽量标注来源。\n\n## RAG 的",
+          "score": 0.6928278207778931
+        },
+        {
+          "source": "01-rag-overview.md",
+          "chunk_index": 1,
+          "text": " 片段，把片段和问题一起放进提示词，让大模型基于给定上下文回答，并尽量标注来源。\n\n## RAG 的边界\n\nRAG 并不能保证模型永远说真话。检索没找到正确材料、片段被切得不完整、上下文里混入无关内容，都会影响最终回答。因此需要分别评估检索质量和回答质量，并保留失败案例。RAG 主要改变的是模型获取信息的方式，通常不会改变模型本身的参数。\n",
+          "score": 0.613467812538147
+        },
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 0,
+          "text": "# 文档切分与 Chunking\n\n## 什么是 Chunking\n\nChunking 是把长文档切成较小文本块的过程，每个文本块称为一个 chunk。RAG 检索通常以 chunk 为单位，而不是拿整篇文档直接匹配问题。文档先加载成纯文本，再被切成多个片段，每个片段会保留来源、序号等元数据，供后续建立索引和引用。\n\n## chunk_size 与 overlap\n\nchunk_size 表示一个片段最多包含多少个单位，本项目当前按字符数计算。overlap 表示相邻两个片段之间重叠多少个字符。如果 chunk_size 是 500、overlap 是 50，那么窗口每次向前移动 500 - 50 = 450 个字符。重叠可以让边界附近的语义在两个片段中都出现，降低一句话被切断后丢失上下文的风险。\n\n## 过大与过小\n\n片段太小，检索匹配会更精确，但单个片段可能缺少回答所需的上下文；片段太大，上下文更完整，却容易混入多个主题，使向量表示被稀释，还会增加送入模型的 token 数量。常见的起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和",
+          "score": 0.5303792953491211
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "category": "factual",
+      "question": "chunk_size 和 overlap 分别控制什么？",
+      "answerable": true,
+      "expected_sources": [
+        "02-chunking.md"
+      ],
+      "must_include": [
+        "片段",
+        "重叠",
+        "字符"
+      ],
+      "reference_answer": "chunk_size 表示一个片段最多包含多少字符；overlap 表示相邻两个片段之间重叠多少个字符。",
+      "rank": 1,
+      "returned_sources": [
+        "02-chunking.md",
+        "05-agent-kb-api.md",
+        "02-chunking.md"
+      ],
+      "returned_scores": [
+        0.6782243251800537,
+        0.6545495986938477,
+        0.6158063411712646
+      ],
+      "returned_chunks": [
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 0,
+          "text": "# 文档切分与 Chunking\n\n## 什么是 Chunking\n\nChunking 是把长文档切成较小文本块的过程，每个文本块称为一个 chunk。RAG 检索通常以 chunk 为单位，而不是拿整篇文档直接匹配问题。文档先加载成纯文本，再被切成多个片段，每个片段会保留来源、序号等元数据，供后续建立索引和引用。\n\n## chunk_size 与 overlap\n\nchunk_size 表示一个片段最多包含多少个单位，本项目当前按字符数计算。overlap 表示相邻两个片段之间重叠多少个字符。如果 chunk_size 是 500、overlap 是 50，那么窗口每次向前移动 500 - 50 = 450 个字符。重叠可以让边界附近的语义在两个片段中都出现，降低一句话被切断后丢失上下文的风险。\n\n## 过大与过小\n\n片段太小，检索匹配会更精确，但单个片段可能缺少回答所需的上下文；片段太大，上下文更完整，却容易混入多个主题，使向量表示被稀释，还会增加送入模型的 token 数量。常见的起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和",
+          "score": 0.6782243251800537
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 1,
+          "text": "服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## 当前限制\n\n目前的检索是关键词检索，不理解同义表达；服务也没有用户登录、权限控制、持久化存储或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.6545495986938477
+        },
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 1,
+          "text": "起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和评测结果调整，而没有适用于所有语料的固定最佳值。\n\n## 切分策略与元数据\n\n最基础的切分方式是固定长度滑窗切分，它实现简单、结果可预测，但不理解标题、段落和句子。更进一步的策略可以按 Markdown 标题、段落、递归分隔符或语义边界切分。无论使用哪种策略，片段都应保留 source、chunk_index 和 text 等元数据：source 说明来自哪篇文档，chunk_index 说明是文档中的第几块，text 是原始文本内容。\n",
+          "score": 0.6158063411712646
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "category": "factual",
+      "question": "文本块切得太大或太小各有什么问题？",
+      "answerable": true,
+      "expected_sources": [
+        "02-chunking.md"
+      ],
+      "must_include": [
+        "上下文",
+        "多个主题",
+        "token"
+      ],
+      "reference_answer": "片段太小可能缺少回答所需上下文；片段太大容易混入多个主题，使向量表示被稀释，还会增加送入模型的 token 数量。",
+      "rank": 1,
+      "returned_sources": [
+        "02-chunking.md",
+        "02-chunking.md",
+        "01-rag-overview.md"
+      ],
+      "returned_scores": [
+        0.6064718961715698,
+        0.5330724716186523,
+        0.4910239279270172
+      ],
+      "returned_chunks": [
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 0,
+          "text": "# 文档切分与 Chunking\n\n## 什么是 Chunking\n\nChunking 是把长文档切成较小文本块的过程，每个文本块称为一个 chunk。RAG 检索通常以 chunk 为单位，而不是拿整篇文档直接匹配问题。文档先加载成纯文本，再被切成多个片段，每个片段会保留来源、序号等元数据，供后续建立索引和引用。\n\n## chunk_size 与 overlap\n\nchunk_size 表示一个片段最多包含多少个单位，本项目当前按字符数计算。overlap 表示相邻两个片段之间重叠多少个字符。如果 chunk_size 是 500、overlap 是 50，那么窗口每次向前移动 500 - 50 = 450 个字符。重叠可以让边界附近的语义在两个片段中都出现，降低一句话被切断后丢失上下文的风险。\n\n## 过大与过小\n\n片段太小，检索匹配会更精确，但单个片段可能缺少回答所需的上下文；片段太大，上下文更完整，却容易混入多个主题，使向量表示被稀释，还会增加送入模型的 token 数量。常见的起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和",
+          "score": 0.6064718961715698
+        },
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 1,
+          "text": "起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和评测结果调整，而没有适用于所有语料的固定最佳值。\n\n## 切分策略与元数据\n\n最基础的切分方式是固定长度滑窗切分，它实现简单、结果可预测，但不理解标题、段落和句子。更进一步的策略可以按 Markdown 标题、段落、递归分隔符或语义边界切分。无论使用哪种策略，片段都应保留 source、chunk_index 和 text 等元数据：source 说明来自哪篇文档，chunk_index 说明是文档中的第几块，text 是原始文本内容。\n",
+          "score": 0.5330724716186523
+        },
+        {
+          "source": "01-rag-overview.md",
+          "chunk_index": 1,
+          "text": " 片段，把片段和问题一起放进提示词，让大模型基于给定上下文回答，并尽量标注来源。\n\n## RAG 的边界\n\nRAG 并不能保证模型永远说真话。检索没找到正确材料、片段被切得不完整、上下文里混入无关内容，都会影响最终回答。因此需要分别评估检索质量和回答质量，并保留失败案例。RAG 主要改变的是模型获取信息的方式，通常不会改变模型本身的参数。\n",
+          "score": 0.4910239279270172
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "category": "factual",
+      "question": "agent-kb 为每个片段保存了哪些元数据？",
+      "answerable": true,
+      "expected_sources": [
+        "02-chunking.md",
+        "05-agent-kb-api.md"
+      ],
+      "must_include": [
+        "source",
+        "chunk_index",
+        "text"
+      ],
+      "reference_answer": "片段记录包含 source、chunk_index 和 text：source 表示来源文档，chunk_index 表示来源文档中的片段序号，text 是原始片段文本。",
+      "rank": 1,
+      "returned_sources": [
+        "05-agent-kb-api.md",
+        "05-agent-kb-api.md",
+        "02-chunking.md"
+      ],
+      "returned_scores": [
+        0.7281211614608765,
+        0.5737799406051636,
+        0.5662062168121338
+      ],
+      "returned_chunks": [
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 0,
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG 实验项目，目前使用 FastAPI 提供 HTTP 接口，使用纯 Python 的 BM25 作为第一版检索 baseline。当前数据只保存在进程内存中，还没有接入 Embedding 模型、向量数据库或大语言模型生成回答。服务启动后可以访问 /docs 查看交互式接口文档，访问 /health 检查服务状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_siz",
+          "score": 0.7281211614608765
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 1,
+          "text": "服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## 当前限制\n\n目前的检索是关键词检索，不理解同义表达；服务也没有用户登录、权限控制、持久化存储或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.5737799406051636
+        },
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 1,
+          "text": "起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和评测结果调整，而没有适用于所有语料的固定最佳值。\n\n## 切分策略与元数据\n\n最基础的切分方式是固定长度滑窗切分，它实现简单、结果可预测，但不理解标题、段落和句子。更进一步的策略可以按 Markdown 标题、段落、递归分隔符或语义边界切分。无论使用哪种策略，片段都应保留 source、chunk_index 和 text 等元数据：source 说明来自哪篇文档，chunk_index 说明是文档中的第几块，text 是原始文本内容。\n",
+          "score": 0.5662062168121338
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "category": "factual",
+      "question": "BM25 中的 k1 和 b 分别控制什么？",
+      "answerable": true,
+      "expected_sources": [
+        "03-bm25.md"
+      ],
+      "must_include": [
+        "词频",
+        "饱和",
+        "长度归一化"
+      ],
+      "reference_answer": "k1 控制词频增长的饱和速度；b 控制文档长度归一化的强度，b=0 不做长度归一化，b=1 完全按长度归一化。",
+      "rank": 1,
+      "returned_sources": [
+        "03-bm25.md",
+        "03-bm25.md",
+        "04-embeddings-and-vector-search.md"
+      ],
+      "returned_scores": [
+        0.6700233221054077,
+        0.6407408714294434,
+        0.6229888200759888
+      ],
+      "returned_chunks": [
+        {
+          "source": "03-bm25.md",
+          "chunk_index": 0,
+          "text": "# BM25 关键词检索\n\n## BM25 是什么\n\nBM25 是一种经典的关键词相关性排序算法，属于词法检索。它通过统计查询词和文档中的词项重合情况来打分，不依赖神经网络，也不需要把文本转成稠密向量。BM25 适合作为 RAG 的第一版检索 baseline：实现简单、可解释、结果稳定，便于之后与 Embedding 检索比较。\n\n## 三个核心因素\n\n第一是词频 TF：一个查询词在片段中出现次数越多，通常越相关；但词频不能无限加分，参数 k1 控制词频增长的饱和速度。第二是逆文档频率 IDF：一个词出现在越少的文档中，通常越能区分文档，因此权重越高；如果一个词几乎每篇文档都有，它的区分能力就很弱。第三是文档长度归一化：长文档天然包含更多词，参数 b 控制长度惩罚强度；b 为 0 时不做长度归一化，b 为 1 时完全按长度归一化，常见默认值约为 0.75。\n\n## 在 agent-kb 中的实现\n\n当前实现使用 k1 = 1.5、b = 0.75 作为默认参数。英文单词和数字会转成小写后作为词项，连续中文会切成相邻两字组合，例如“检索增强”会产生“检索、索增、增强”三个 bigram",
+          "score": 0.6700233221054077
+        },
+        {
+          "source": "03-bm25.md",
+          "chunk_index": 1,
+          "text": "后作为词项，连续中文会切成相邻两字组合，例如“检索增强”会产生“检索、索增、增强”三个 bigram。查询中每个词项分别计算贡献，再对片段求和并排序。BM25 分数是相对相关性分数，不是概率，通常只在同一个查询下比较不同片段的排名，不适合解释为“相关概率”。\n\n## BM25 的优缺点\n\nBM25 对专有名词、错误码、产品型号、函数名和精确关键词很有效，而且可以清楚解释是哪些词命中了文档。但它不理解同义表达和深层语义：用户问“怎么找资料”，文档写“文档检索”，即使意思相近，也可能因为词项不重合而得分很低。对于这类问题，可以引入 Embedding 检索、混合检索或重排来改善。\n",
+          "score": 0.6407408714294434
+        },
+        {
+          "source": "04-embeddings-and-vector-search.md",
+          "chunk_index": 1,
+          "text": "g 对精确的错误码、版本号和专有名词未必优于 BM25；模型选择、领域适配和索引质量也会影响效果。此外，生成向量通常需要额外模型推理，成本和延迟都要纳入考虑。\n\n## 混合检索\n\n实践里常把 BM25 和向量检索的结果结合起来，称为混合检索。一种做法是分别得到两边的候选片段，再按排名或分数融合；另一种做法是先用召回得到较大候选集，再用重排模型打分。由于两种方法各有优势，应使用固定问题集比较召回结果，而不是只凭感觉认为新方法一定更好。\n",
+          "score": 0.6229888200759888
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "category": "factual",
+      "question": "BM25 的分数可以直接解释为相关概率吗？",
+      "answerable": true,
+      "expected_sources": [
+        "03-bm25.md"
+      ],
+      "must_include": [
+        "不是概率",
+        "排名",
+        "同一查询"
+      ],
+      "reference_answer": "不能。BM25 分数是相对相关性分数，不是概率，通常只适合在同一个查询下比较不同片段的排名。",
+      "rank": 1,
+      "returned_sources": [
+        "03-bm25.md",
+        "03-bm25.md",
+        "04-embeddings-and-vector-search.md"
+      ],
+      "returned_scores": [
+        0.744873046875,
+        0.6499080061912537,
+        0.5870000123977661
+      ],
+      "returned_chunks": [
+        {
+          "source": "03-bm25.md",
+          "chunk_index": 1,
+          "text": "后作为词项，连续中文会切成相邻两字组合，例如“检索增强”会产生“检索、索增、增强”三个 bigram。查询中每个词项分别计算贡献，再对片段求和并排序。BM25 分数是相对相关性分数，不是概率，通常只在同一个查询下比较不同片段的排名，不适合解释为“相关概率”。\n\n## BM25 的优缺点\n\nBM25 对专有名词、错误码、产品型号、函数名和精确关键词很有效，而且可以清楚解释是哪些词命中了文档。但它不理解同义表达和深层语义：用户问“怎么找资料”，文档写“文档检索”，即使意思相近，也可能因为词项不重合而得分很低。对于这类问题，可以引入 Embedding 检索、混合检索或重排来改善。\n",
+          "score": 0.744873046875
+        },
+        {
+          "source": "03-bm25.md",
+          "chunk_index": 0,
+          "text": "# BM25 关键词检索\n\n## BM25 是什么\n\nBM25 是一种经典的关键词相关性排序算法，属于词法检索。它通过统计查询词和文档中的词项重合情况来打分，不依赖神经网络，也不需要把文本转成稠密向量。BM25 适合作为 RAG 的第一版检索 baseline：实现简单、可解释、结果稳定，便于之后与 Embedding 检索比较。\n\n## 三个核心因素\n\n第一是词频 TF：一个查询词在片段中出现次数越多，通常越相关；但词频不能无限加分，参数 k1 控制词频增长的饱和速度。第二是逆文档频率 IDF：一个词出现在越少的文档中，通常越能区分文档，因此权重越高；如果一个词几乎每篇文档都有，它的区分能力就很弱。第三是文档长度归一化：长文档天然包含更多词，参数 b 控制长度惩罚强度；b 为 0 时不做长度归一化，b 为 1 时完全按长度归一化，常见默认值约为 0.75。\n\n## 在 agent-kb 中的实现\n\n当前实现使用 k1 = 1.5、b = 0.75 作为默认参数。英文单词和数字会转成小写后作为词项，连续中文会切成相邻两字组合，例如“检索增强”会产生“检索、索增、增强”三个 bigram",
+          "score": 0.6499080061912537
+        },
+        {
+          "source": "04-embeddings-and-vector-search.md",
+          "chunk_index": 1,
+          "text": "g 对精确的错误码、版本号和专有名词未必优于 BM25；模型选择、领域适配和索引质量也会影响效果。此外，生成向量通常需要额外模型推理，成本和延迟都要纳入考虑。\n\n## 混合检索\n\n实践里常把 BM25 和向量检索的结果结合起来，称为混合检索。一种做法是分别得到两边的候选片段，再按排名或分数融合；另一种做法是先用召回得到较大候选集，再用重排模型打分。由于两种方法各有优势，应使用固定问题集比较召回结果，而不是只凭感觉认为新方法一定更好。\n",
+          "score": 0.5870000123977661
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "category": "factual",
+      "question": "为什么 BM25 通常会给稀有词更高的权重？",
+      "answerable": true,
+      "expected_sources": [
+        "03-bm25.md"
+      ],
+      "must_include": [
+        "IDF",
+        "区分",
+        "常见"
+      ],
+      "reference_answer": "因为一个词出现在越少的文档中，越能区分文档；几乎每篇文档都有的常见词区分能力弱，所以 IDF 权重较低。",
+      "rank": 1,
+      "returned_sources": [
+        "03-bm25.md",
+        "03-bm25.md",
+        "04-embeddings-and-vector-search.md"
+      ],
+      "returned_scores": [
+        0.6417396664619446,
+        0.6416271924972534,
+        0.5564496517181396
+      ],
+      "returned_chunks": [
+        {
+          "source": "03-bm25.md",
+          "chunk_index": 1,
+          "text": "后作为词项，连续中文会切成相邻两字组合，例如“检索增强”会产生“检索、索增、增强”三个 bigram。查询中每个词项分别计算贡献，再对片段求和并排序。BM25 分数是相对相关性分数，不是概率，通常只在同一个查询下比较不同片段的排名，不适合解释为“相关概率”。\n\n## BM25 的优缺点\n\nBM25 对专有名词、错误码、产品型号、函数名和精确关键词很有效，而且可以清楚解释是哪些词命中了文档。但它不理解同义表达和深层语义：用户问“怎么找资料”，文档写“文档检索”，即使意思相近，也可能因为词项不重合而得分很低。对于这类问题，可以引入 Embedding 检索、混合检索或重排来改善。\n",
+          "score": 0.6417396664619446
+        },
+        {
+          "source": "03-bm25.md",
+          "chunk_index": 0,
+          "text": "# BM25 关键词检索\n\n## BM25 是什么\n\nBM25 是一种经典的关键词相关性排序算法，属于词法检索。它通过统计查询词和文档中的词项重合情况来打分，不依赖神经网络，也不需要把文本转成稠密向量。BM25 适合作为 RAG 的第一版检索 baseline：实现简单、可解释、结果稳定，便于之后与 Embedding 检索比较。\n\n## 三个核心因素\n\n第一是词频 TF：一个查询词在片段中出现次数越多，通常越相关；但词频不能无限加分，参数 k1 控制词频增长的饱和速度。第二是逆文档频率 IDF：一个词出现在越少的文档中，通常越能区分文档，因此权重越高；如果一个词几乎每篇文档都有，它的区分能力就很弱。第三是文档长度归一化：长文档天然包含更多词，参数 b 控制长度惩罚强度；b 为 0 时不做长度归一化，b 为 1 时完全按长度归一化，常见默认值约为 0.75。\n\n## 在 agent-kb 中的实现\n\n当前实现使用 k1 = 1.5、b = 0.75 作为默认参数。英文单词和数字会转成小写后作为词项，连续中文会切成相邻两字组合，例如“检索增强”会产生“检索、索增、增强”三个 bigram",
+          "score": 0.6416271924972534
+        },
+        {
+          "source": "04-embeddings-and-vector-search.md",
+          "chunk_index": 1,
+          "text": "g 对精确的错误码、版本号和专有名词未必优于 BM25；模型选择、领域适配和索引质量也会影响效果。此外，生成向量通常需要额外模型推理，成本和延迟都要纳入考虑。\n\n## 混合检索\n\n实践里常把 BM25 和向量检索的结果结合起来，称为混合检索。一种做法是分别得到两边的候选片段，再按排名或分数融合；另一种做法是先用召回得到较大候选集，再用重排模型打分。由于两种方法各有优势，应使用固定问题集比较召回结果，而不是只凭感觉认为新方法一定更好。\n",
+          "score": 0.5564496517181396
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "category": "factual",
+      "question": "Embedding 检索相比关键词检索更擅长处理什么？",
+      "answerable": true,
+      "expected_sources": [
+        "04-embeddings-and-vector-search.md"
+      ],
+      "must_include": [
+        "同义",
+        "语义",
+        "跨语言"
+      ],
+      "reference_answer": "Embedding 检索更擅长处理同义改写、概念相近的问题和跨语言表达，关注整体语义而不是只看字面词项是否重合。",
+      "rank": 1,
+      "returned_sources": [
+        "04-embeddings-and-vector-search.md",
+        "03-bm25.md",
+        "03-bm25.md"
+      ],
+      "returned_scores": [
+        0.7273686528205872,
+        0.6136853694915771,
+        0.612419843673706
+      ],
+      "returned_chunks": [
+        {
+          "source": "04-embeddings-and-vector-search.md",
+          "chunk_index": 0,
+          "text": "# Embedding 与向量检索\n\n## 什么是 Embedding\n\nEmbedding 是把文本、图片等内容映射成稠密向量的过程。语义相近的文本，其向量在向量空间中通常距离更近。Embedding 模型可以是通用的语义表示模型，也可以针对特定领域做微调。与 BM25 依赖字面词项不同，Embedding 检索关注的是文本表达的整体语义。\n\n## 向量检索如何工作\n\n入库时，系统用同一个 Embedding 模型把每个 chunk 转成向量，并写入向量索引。用户提问时，问题也被转成向量，系统计算问题和候选片段向量之间的相似度，常见度量是余弦相似度，然后返回最相似的前 k 个片段。对于大规模数据，可以使用近似最近邻索引，例如 HNSW，以牺牲少量召回率换取更快的查询速度。\n\n## 优势和局限\n\nEmbedding 检索更擅长处理同义改写、跨语言表达和概念相近的问题。例如用户问“电脑怎样翻找资料”，即使文档中没有完全相同的措辞，也可能召回讨论“检索增强生成”的片段。不过，Embedding 对精确的错误码、版本号和专有名词未必优于 BM25；模型选择、领域适配和索引质量也会影响效果。此",
+          "score": 0.7273686528205872
+        },
+        {
+          "source": "03-bm25.md",
+          "chunk_index": 1,
+          "text": "后作为词项，连续中文会切成相邻两字组合，例如“检索增强”会产生“检索、索增、增强”三个 bigram。查询中每个词项分别计算贡献，再对片段求和并排序。BM25 分数是相对相关性分数，不是概率，通常只在同一个查询下比较不同片段的排名，不适合解释为“相关概率”。\n\n## BM25 的优缺点\n\nBM25 对专有名词、错误码、产品型号、函数名和精确关键词很有效，而且可以清楚解释是哪些词命中了文档。但它不理解同义表达和深层语义：用户问“怎么找资料”，文档写“文档检索”，即使意思相近，也可能因为词项不重合而得分很低。对于这类问题，可以引入 Embedding 检索、混合检索或重排来改善。\n",
+          "score": 0.6136853694915771
+        },
+        {
+          "source": "03-bm25.md",
+          "chunk_index": 0,
+          "text": "# BM25 关键词检索\n\n## BM25 是什么\n\nBM25 是一种经典的关键词相关性排序算法，属于词法检索。它通过统计查询词和文档中的词项重合情况来打分，不依赖神经网络，也不需要把文本转成稠密向量。BM25 适合作为 RAG 的第一版检索 baseline：实现简单、可解释、结果稳定，便于之后与 Embedding 检索比较。\n\n## 三个核心因素\n\n第一是词频 TF：一个查询词在片段中出现次数越多，通常越相关；但词频不能无限加分，参数 k1 控制词频增长的饱和速度。第二是逆文档频率 IDF：一个词出现在越少的文档中，通常越能区分文档，因此权重越高；如果一个词几乎每篇文档都有，它的区分能力就很弱。第三是文档长度归一化：长文档天然包含更多词，参数 b 控制长度惩罚强度；b 为 0 时不做长度归一化，b 为 1 时完全按长度归一化，常见默认值约为 0.75。\n\n## 在 agent-kb 中的实现\n\n当前实现使用 k1 = 1.5、b = 0.75 作为默认参数。英文单词和数字会转成小写后作为词项，连续中文会切成相邻两字组合，例如“检索增强”会产生“检索、索增、增强”三个 bigram",
+          "score": 0.612419843673706
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "category": "factual",
+      "question": "调用 /ingest 后，旧的索引会怎样？服务重启后呢？",
+      "answerable": true,
+      "expected_sources": [
+        "05-agent-kb-api.md"
+      ],
+      "must_include": [
+        "替换",
+        "内存",
+        "重新导入"
+      ],
+      "reference_answer": "每次调用 /ingest 都会替换当前进程中的旧索引；索引只保存在内存中，服务重启后需要重新导入文档。",
+      "rank": 1,
+      "returned_sources": [
+        "05-agent-kb-api.md",
+        "05-agent-kb-api.md",
+        "04-embeddings-and-vector-search.md"
+      ],
+      "returned_scores": [
+        0.5661886930465698,
+        0.5589045286178589,
+        0.5203012228012085
+      ],
+      "returned_chunks": [
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 1,
+          "text": "服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## 当前限制\n\n目前的检索是关键词检索，不理解同义表达；服务也没有用户登录、权限控制、持久化存储或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.5661886930465698
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 0,
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG 实验项目，目前使用 FastAPI 提供 HTTP 接口，使用纯 Python 的 BM25 作为第一版检索 baseline。当前数据只保存在进程内存中，还没有接入 Embedding 模型、向量数据库或大语言模型生成回答。服务启动后可以访问 /docs 查看交互式接口文档，访问 /health 检查服务状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_siz",
+          "score": 0.5589045286178589
+        },
+        {
+          "source": "04-embeddings-and-vector-search.md",
+          "chunk_index": 1,
+          "text": "g 对精确的错误码、版本号和专有名词未必优于 BM25；模型选择、领域适配和索引质量也会影响效果。此外，生成向量通常需要额外模型推理，成本和延迟都要纳入考虑。\n\n## 混合检索\n\n实践里常把 BM25 和向量检索的结果结合起来，称为混合检索。一种做法是分别得到两边的候选片段，再按排名或分数融合；另一种做法是先用召回得到较大候选集，再用重排模型打分。由于两种方法各有优势，应使用固定问题集比较召回结果，而不是只凭感觉认为新方法一定更好。\n",
+          "score": 0.5203012228012085
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "category": "factual",
+      "question": "/search 返回的每条结果包含哪些字段？",
+      "answerable": true,
+      "expected_sources": [
+        "05-agent-kb-api.md"
+      ],
+      "must_include": [
+        "source",
+        "chunk_index",
+        "text",
+        "score"
+      ],
+      "reference_answer": "每条结果包含 source、chunk_index、text 和 score，分别表示来源文档、片段序号、片段原文和 BM25 分数。",
+      "rank": 1,
+      "returned_sources": [
+        "05-agent-kb-api.md",
+        "05-agent-kb-api.md",
+        "06-agent-and-evaluation.md"
+      ],
+      "returned_scores": [
+        0.6241911053657532,
+        0.5677645206451416,
+        0.5393715500831604
+      ],
+      "returned_chunks": [
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 1,
+          "text": "服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## 当前限制\n\n目前的检索是关键词检索，不理解同义表达；服务也没有用户登录、权限控制、持久化存储或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.6241911053657532
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 0,
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG 实验项目，目前使用 FastAPI 提供 HTTP 接口，使用纯 Python 的 BM25 作为第一版检索 baseline。当前数据只保存在进程内存中，还没有接入 Embedding 模型、向量数据库或大语言模型生成回答。服务启动后可以访问 /docs 查看交互式接口文档，访问 /health 检查服务状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_siz",
+          "score": 0.5677645206451416
+        },
+        {
+          "source": "06-agent-and-evaluation.md",
+          "chunk_index": 1,
+          "text": "种说法的语义题和知识库无法回答的干扰题。知识库没有答案的问题不应被强行回答，系统应该说明缺少依据。每次修改 chunking、分词、检索模型或提示词后，都在同一套问题集上重新跑一遍并记录变化，才能判断改动是否真的有效。\n\n## Agent 评测\n\n对于会调用工具的 Agent，除了最终回答是否正确，还需要记录任务完成率、工具调用是否正确、平均步数、失败恢复情况、延迟和成本。可观测性日志应能追踪一次请求经过了哪些步骤、调用了什么工具、命中了哪些片段，以及在哪一步失败。这样才能根据失败案例调整计划，而不是只凭感觉增加提示词。\n",
+          "score": 0.5393715500831604
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "category": "factual",
+      "question": "Agent 的基本循环包含哪几个步骤？为什么要设置最大步数？",
+      "answerable": true,
+      "expected_sources": [
+        "06-agent-and-evaluation.md"
+      ],
+      "must_include": [
+        "计划",
+        "工具",
+        "最大步数",
+        "无限循环"
+      ],
+      "reference_answer": "基本循环是观察目标和状态、计划、选择并调用工具、读取结果，再决定继续调用工具还是给出回答。设置最大步数、超时和错误处理可以避免陷入无限循环或长时间不返回。",
+      "rank": 1,
+      "returned_sources": [
+        "06-agent-and-evaluation.md",
+        "05-agent-kb-api.md",
+        "06-agent-and-evaluation.md"
+      ],
+      "returned_scores": [
+        0.7226630449295044,
+        0.599452018737793,
+        0.5972005724906921
+      ],
+      "returned_chunks": [
+        {
+          "source": "06-agent-and-evaluation.md",
+          "chunk_index": 0,
+          "text": "# Agent 循环与 RAG 评测\n\n## Agent 基本循环\n\nAgent 可以把大模型的能力和外部工具组合起来完成任务。常见的基本循环是：观察当前状态和用户目标，进行计划，选择并调用工具，读取工具返回的结果，再决定下一步是继续调用工具还是给出最终回答。工具可以是文档检索、数据库查询、计算器或其他受控接口。工程上通常需要设置最大步数、超时和错误处理，避免模型陷入无限循环或长时间不返回。\n\n## 为什么要做评测\n\nRAG 系统的效果不能只看一个演示回答。检索阶段如果找错材料，后面的生成模型再强也难以给出可靠答案。常用检索指标包括 Hit@k 和 MRR：Hit@k 表示正确答案来源是否出现在前 k 个结果中；MRR 是第一个相关结果排名倒数的平均值，越接近 1 说明相关结果越靠前。生成阶段还需要检查回答是否正确、是否有上下文依据、引用是否支持结论，以及延迟和成本。\n\n## 固定评测集\n\n固定评测集应包含真实或接近真实的问题，并为每个问题标注参考答案和期望来源。问题可以分成事实题、换一种说法的语义题和知识库无法回答的干扰题。知识库没有答案的问题不应被强行回答，系统应该说明缺少依据。每",
+          "score": 0.7226630449295044
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 0,
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG 实验项目，目前使用 FastAPI 提供 HTTP 接口，使用纯 Python 的 BM25 作为第一版检索 baseline。当前数据只保存在进程内存中，还没有接入 Embedding 模型、向量数据库或大语言模型生成回答。服务启动后可以访问 /docs 查看交互式接口文档，访问 /health 检查服务状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_siz",
+          "score": 0.599452018737793
+        },
+        {
+          "source": "06-agent-and-evaluation.md",
+          "chunk_index": 1,
+          "text": "种说法的语义题和知识库无法回答的干扰题。知识库没有答案的问题不应被强行回答，系统应该说明缺少依据。每次修改 chunking、分词、检索模型或提示词后，都在同一套问题集上重新跑一遍并记录变化，才能判断改动是否真的有效。\n\n## Agent 评测\n\n对于会调用工具的 Agent，除了最终回答是否正确，还需要记录任务完成率、工具调用是否正确、平均步数、失败恢复情况、延迟和成本。可观测性日志应能追踪一次请求经过了哪些步骤、调用了什么工具、命中了哪些片段，以及在哪一步失败。这样才能根据失败案例调整计划，而不是只凭感觉增加提示词。\n",
+          "score": 0.5972005724906921
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "category": "factual",
+      "question": "评估 RAG 检索阶段可以用什么指标？Hit@k 和 MRR 各表示什么？",
+      "answerable": true,
+      "expected_sources": [
+        "06-agent-and-evaluation.md"
+      ],
+      "must_include": [
+        "Hit@k",
+        "MRR",
+        "前 k",
+        "倒数"
+      ],
+      "reference_answer": "可以使用 Hit@k 和 MRR。Hit@k 表示正确来源是否出现在前 k 个结果中；MRR 是第一个相关结果排名倒数的平均值，越接近 1 表示相关结果越靠前。",
+      "rank": 1,
+      "returned_sources": [
+        "06-agent-and-evaluation.md",
+        "01-rag-overview.md",
+        "03-bm25.md"
+      ],
+      "returned_scores": [
+        0.6785085797309875,
+        0.6581933498382568,
+        0.6364918947219849
+      ],
+      "returned_chunks": [
+        {
+          "source": "06-agent-and-evaluation.md",
+          "chunk_index": 0,
+          "text": "# Agent 循环与 RAG 评测\n\n## Agent 基本循环\n\nAgent 可以把大模型的能力和外部工具组合起来完成任务。常见的基本循环是：观察当前状态和用户目标，进行计划，选择并调用工具，读取工具返回的结果，再决定下一步是继续调用工具还是给出最终回答。工具可以是文档检索、数据库查询、计算器或其他受控接口。工程上通常需要设置最大步数、超时和错误处理，避免模型陷入无限循环或长时间不返回。\n\n## 为什么要做评测\n\nRAG 系统的效果不能只看一个演示回答。检索阶段如果找错材料，后面的生成模型再强也难以给出可靠答案。常用检索指标包括 Hit@k 和 MRR：Hit@k 表示正确答案来源是否出现在前 k 个结果中；MRR 是第一个相关结果排名倒数的平均值，越接近 1 说明相关结果越靠前。生成阶段还需要检查回答是否正确、是否有上下文依据、引用是否支持结论，以及延迟和成本。\n\n## 固定评测集\n\n固定评测集应包含真实或接近真实的问题，并为每个问题标注参考答案和期望来源。问题可以分成事实题、换一种说法的语义题和知识库无法回答的干扰题。知识库没有答案的问题不应被强行回答，系统应该说明缺少依据。每",
+          "score": 0.6785085797309875
+        },
+        {
+          "source": "01-rag-overview.md",
+          "chunk_index": 0,
+          "text": "# RAG 基础\n\n## 什么是 RAG\n\nRAG 是 Retrieval-Augmented Generation 的缩写，中文通常叫“检索增强生成”。它的核心思路是：面对问题时，先从外部知识库中检索相关材料，再把这些材料作为上下文交给大语言模型生成回答。RAG 不要求把知识库内容写进模型参数，而是让模型在回答时临时参考外部文本。\n\n## 为什么需要 RAG\n\n大语言模型的知识来自训练语料，可能存在知识截止、无法覆盖企业内部文档、记忆不准确等问题。直接让模型回答私有或时效性问题，容易产生幻觉。RAG 把知识存放在可更新、可检查的外部文档中，文档更新后通常不需要重新训练模型；同时，检索到的片段可以作为引用来源，方便用户核查答案。\n\n## 基本流程\n\n一个典型的 RAG 系统分为离线入库和在线问答两条链路。入库阶段把文档加载、切分成较小的片段，建立检索索引；如果使用向量检索，还需要用 Embedding 模型把片段转成向量。问答阶段的流程是：把用户问题转成检索查询，找出最相关的 Top-k 片段，把片段和问题一起放进提示词，让大模型基于给定上下文回答，并尽量标注来源。\n\n## RAG 的",
+          "score": 0.6581933498382568
+        },
+        {
+          "source": "03-bm25.md",
+          "chunk_index": 0,
+          "text": "# BM25 关键词检索\n\n## BM25 是什么\n\nBM25 是一种经典的关键词相关性排序算法，属于词法检索。它通过统计查询词和文档中的词项重合情况来打分，不依赖神经网络，也不需要把文本转成稠密向量。BM25 适合作为 RAG 的第一版检索 baseline：实现简单、可解释、结果稳定，便于之后与 Embedding 检索比较。\n\n## 三个核心因素\n\n第一是词频 TF：一个查询词在片段中出现次数越多，通常越相关；但词频不能无限加分，参数 k1 控制词频增长的饱和速度。第二是逆文档频率 IDF：一个词出现在越少的文档中，通常越能区分文档，因此权重越高；如果一个词几乎每篇文档都有，它的区分能力就很弱。第三是文档长度归一化：长文档天然包含更多词，参数 b 控制长度惩罚强度；b 为 0 时不做长度归一化，b 为 1 时完全按长度归一化，常见默认值约为 0.75。\n\n## 在 agent-kb 中的实现\n\n当前实现使用 k1 = 1.5、b = 0.75 作为默认参数。英文单词和数字会转成小写后作为词项，连续中文会切成相邻两字组合，例如“检索增强”会产生“检索、索增、增强”三个 bigram",
+          "score": 0.6364918947219849
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "category": "paraphrase",
+      "question": "为什么不把整篇文档直接交给模型，而要拆成小块后先找相关的部分？",
+      "answerable": true,
+      "expected_sources": [
+        "02-chunking.md",
+        "01-rag-overview.md"
+      ],
+      "must_include": [
+        "片段",
+        "检索",
+        "上下文",
+        "token"
+      ],
+      "reference_answer": "RAG 通常以片段为单位检索；整篇文档太大，会混入多个主题、增加 token，而合理切分后可以只把与问题相关的片段作为上下文。",
+      "rank": 1,
+      "returned_sources": [
+        "02-chunking.md",
+        "02-chunking.md",
+        "05-agent-kb-api.md"
+      ],
+      "returned_scores": [
+        0.6034708023071289,
+        0.5945020318031311,
+        0.5516155362129211
+      ],
+      "returned_chunks": [
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 0,
+          "text": "# 文档切分与 Chunking\n\n## 什么是 Chunking\n\nChunking 是把长文档切成较小文本块的过程，每个文本块称为一个 chunk。RAG 检索通常以 chunk 为单位，而不是拿整篇文档直接匹配问题。文档先加载成纯文本，再被切成多个片段，每个片段会保留来源、序号等元数据，供后续建立索引和引用。\n\n## chunk_size 与 overlap\n\nchunk_size 表示一个片段最多包含多少个单位，本项目当前按字符数计算。overlap 表示相邻两个片段之间重叠多少个字符。如果 chunk_size 是 500、overlap 是 50，那么窗口每次向前移动 500 - 50 = 450 个字符。重叠可以让边界附近的语义在两个片段中都出现，降低一句话被切断后丢失上下文的风险。\n\n## 过大与过小\n\n片段太小，检索匹配会更精确，但单个片段可能缺少回答所需的上下文；片段太大，上下文更完整，却容易混入多个主题，使向量表示被稀释，还会增加送入模型的 token 数量。常见的起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和",
+          "score": 0.6034708023071289
+        },
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 1,
+          "text": "起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和评测结果调整，而没有适用于所有语料的固定最佳值。\n\n## 切分策略与元数据\n\n最基础的切分方式是固定长度滑窗切分，它实现简单、结果可预测，但不理解标题、段落和句子。更进一步的策略可以按 Markdown 标题、段落、递归分隔符或语义边界切分。无论使用哪种策略，片段都应保留 source、chunk_index 和 text 等元数据：source 说明来自哪篇文档，chunk_index 说明是文档中的第几块，text 是原始文本内容。\n",
+          "score": 0.5945020318031311
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 1,
+          "text": "服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## 当前限制\n\n目前的检索是关键词检索，不理解同义表达；服务也没有用户登录、权限控制、持久化存储或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.5516155362129211
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "category": "paraphrase",
+      "question": "怎样让最终回答可以追溯依据，方便人工核查？",
+      "answerable": true,
+      "expected_sources": [
+        "01-rag-overview.md",
+        "05-agent-kb-api.md"
+      ],
+      "must_include": [
+        "来源",
+        "引用",
+        "source"
+      ],
+      "reference_answer": "让系统返回检索片段的 source 等来源信息，并在回答中标注引用来源，用户就可以回溯到原始文档片段进行核查。",
+      "rank": 3,
+      "returned_sources": [
+        "06-agent-and-evaluation.md",
+        "06-agent-and-evaluation.md",
+        "05-agent-kb-api.md"
+      ],
+      "returned_scores": [
+        0.5441949963569641,
+        0.5360547304153442,
+        0.4751848578453064
+      ],
+      "returned_chunks": [
+        {
+          "source": "06-agent-and-evaluation.md",
+          "chunk_index": 1,
+          "text": "种说法的语义题和知识库无法回答的干扰题。知识库没有答案的问题不应被强行回答，系统应该说明缺少依据。每次修改 chunking、分词、检索模型或提示词后，都在同一套问题集上重新跑一遍并记录变化，才能判断改动是否真的有效。\n\n## Agent 评测\n\n对于会调用工具的 Agent，除了最终回答是否正确，还需要记录任务完成率、工具调用是否正确、平均步数、失败恢复情况、延迟和成本。可观测性日志应能追踪一次请求经过了哪些步骤、调用了什么工具、命中了哪些片段，以及在哪一步失败。这样才能根据失败案例调整计划，而不是只凭感觉增加提示词。\n",
+          "score": 0.5441949963569641
+        },
+        {
+          "source": "06-agent-and-evaluation.md",
+          "chunk_index": 0,
+          "text": "# Agent 循环与 RAG 评测\n\n## Agent 基本循环\n\nAgent 可以把大模型的能力和外部工具组合起来完成任务。常见的基本循环是：观察当前状态和用户目标，进行计划，选择并调用工具，读取工具返回的结果，再决定下一步是继续调用工具还是给出最终回答。工具可以是文档检索、数据库查询、计算器或其他受控接口。工程上通常需要设置最大步数、超时和错误处理，避免模型陷入无限循环或长时间不返回。\n\n## 为什么要做评测\n\nRAG 系统的效果不能只看一个演示回答。检索阶段如果找错材料，后面的生成模型再强也难以给出可靠答案。常用检索指标包括 Hit@k 和 MRR：Hit@k 表示正确答案来源是否出现在前 k 个结果中；MRR 是第一个相关结果排名倒数的平均值，越接近 1 说明相关结果越靠前。生成阶段还需要检查回答是否正确、是否有上下文依据、引用是否支持结论，以及延迟和成本。\n\n## 固定评测集\n\n固定评测集应包含真实或接近真实的问题，并为每个问题标注参考答案和期望来源。问题可以分成事实题、换一种说法的语义题和知识库无法回答的干扰题。知识库没有答案的问题不应被强行回答，系统应该说明缺少依据。每",
+          "score": 0.5360547304153442
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 0,
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG 实验项目，目前使用 FastAPI 提供 HTTP 接口，使用纯 Python 的 BM25 作为第一版检索 baseline。当前数据只保存在进程内存中，还没有接入 Embedding 模型、向量数据库或大语言模型生成回答。服务启动后可以访问 /docs 查看交互式接口文档，访问 /health 检查服务状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_siz",
+          "score": 0.4751848578453064
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "category": "unanswerable",
+      "question": "agent-kb 在合肥的办公室地址和班车路线是什么？",
+      "answerable": false,
+      "expected_sources": [],
+      "must_include": [],
+      "reference_answer": "知识库没有提供办公室地址或班车路线，应该明确说明缺少依据。",
+      "returned_sources": [
+        "05-agent-kb-api.md",
+        "05-agent-kb-api.md",
+        "02-chunking.md"
+      ],
+      "returned_scores": [
+        0.5563302636146545,
+        0.46211814880371094,
+        0.41228416562080383
+      ],
+      "returned_chunks": [
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 0,
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG 实验项目，目前使用 FastAPI 提供 HTTP 接口，使用纯 Python 的 BM25 作为第一版检索 baseline。当前数据只保存在进程内存中，还没有接入 Embedding 模型、向量数据库或大语言模型生成回答。服务启动后可以访问 /docs 查看交互式接口文档，访问 /health 检查服务状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_siz",
+          "score": 0.5563302636146545
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 1,
+          "text": "服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## 当前限制\n\n目前的检索是关键词检索，不理解同义表达；服务也没有用户登录、权限控制、持久化存储或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.46211814880371094
+        },
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 0,
+          "text": "# 文档切分与 Chunking\n\n## 什么是 Chunking\n\nChunking 是把长文档切成较小文本块的过程，每个文本块称为一个 chunk。RAG 检索通常以 chunk 为单位，而不是拿整篇文档直接匹配问题。文档先加载成纯文本，再被切成多个片段，每个片段会保留来源、序号等元数据，供后续建立索引和引用。\n\n## chunk_size 与 overlap\n\nchunk_size 表示一个片段最多包含多少个单位，本项目当前按字符数计算。overlap 表示相邻两个片段之间重叠多少个字符。如果 chunk_size 是 500、overlap 是 50，那么窗口每次向前移动 500 - 50 = 450 个字符。重叠可以让边界附近的语义在两个片段中都出现，降低一句话被切断后丢失上下文的风险。\n\n## 过大与过小\n\n片段太小，检索匹配会更精确，但单个片段可能缺少回答所需的上下文；片段太大，上下文更完整，却容易混入多个主题，使向量表示被稀释，还会增加送入模型的 token 数量。常见的起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和",
+          "score": 0.41228416562080383
+        }
+      ],
+      "returned_any": true
+    },
+    {
+      "id": "q17",
+      "category": "unanswerable",
+      "question": "NVIDIA H100 的显存容量是多少 GB？",
+      "answerable": false,
+      "expected_sources": [],
+      "must_include": [],
+      "reference_answer": "当前知识库没有介绍 NVIDIA H100 的显存容量，不应猜测回答。",
+      "returned_sources": [
+        "05-agent-kb-api.md",
+        "05-agent-kb-api.md",
+        "04-embeddings-and-vector-search.md"
+      ],
+      "returned_scores": [
+        0.4759269654750824,
+        0.45134392380714417,
+        0.44991880655288696
+      ],
+      "returned_chunks": [
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 0,
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG 实验项目，目前使用 FastAPI 提供 HTTP 接口，使用纯 Python 的 BM25 作为第一版检索 baseline。当前数据只保存在进程内存中，还没有接入 Embedding 模型、向量数据库或大语言模型生成回答。服务启动后可以访问 /docs 查看交互式接口文档，访问 /health 检查服务状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_siz",
+          "score": 0.4759269654750824
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 1,
+          "text": "服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## 当前限制\n\n目前的检索是关键词检索，不理解同义表达；服务也没有用户登录、权限控制、持久化存储或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.45134392380714417
+        },
+        {
+          "source": "04-embeddings-and-vector-search.md",
+          "chunk_index": 1,
+          "text": "g 对精确的错误码、版本号和专有名词未必优于 BM25；模型选择、领域适配和索引质量也会影响效果。此外，生成向量通常需要额外模型推理，成本和延迟都要纳入考虑。\n\n## 混合检索\n\n实践里常把 BM25 和向量检索的结果结合起来，称为混合检索。一种做法是分别得到两边的候选片段，再按排名或分数融合；另一种做法是先用召回得到较大候选集，再用重排模型打分。由于两种方法各有优势，应使用固定问题集比较召回结果，而不是只凭感觉认为新方法一定更好。\n",
+          "score": 0.44991880655288696
+        }
+      ],
+      "returned_any": true
+    }
+  ],
+  "configuration": {
+    "retriever": "embedding",
+    "model": "BAAI/bge-small-zh-v1.5",
+    "chunk_size": 500,
+    "overlap": 50,
+    "top_k": 3,
+    "chunk_count": 12,
+    "question_count": 17
+  }
+}

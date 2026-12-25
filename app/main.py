@@ -2,11 +2,14 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from app.ingest import chunk_documents
+from app.llm import LLMConfigurationError, LLMError, OpenAICompatibleLLM
+from app.qa import NO_EVIDENCE_ANSWER, answer_question
 from app.retrieval import BM25Index
 
 app = FastAPI(title="agent-kb")
 app.state.chunks = []
 app.state.index = BM25Index([])
+app.state.llm = None
 
 
 class DocumentInput(BaseModel):
@@ -40,6 +43,23 @@ class SearchResult(BaseModel):
 class SearchResponse(BaseModel):
     query: str
     results: list[SearchResult]
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1)
+    top_k: int = Field(default=3, gt=0)
+
+
+class CitationModel(BaseModel):
+    source: str
+    chunk_index: int
+
+
+class AskResponse(BaseModel):
+    question: str
+    answer: str
+    citations: list[CitationModel]
+    contexts: list[SearchResult]
 
 
 @app.get("/")
@@ -78,3 +98,49 @@ def search(request: SearchRequest):
     """Search the current in-memory index and return Top-k chunks."""
     results = app.state.index.search(request.query, top_k=request.top_k)
     return SearchResponse(query=request.query, results=results)
+
+
+def _get_llm():
+    if app.state.llm is None:
+        app.state.llm = OpenAICompatibleLLM.from_env()
+    return app.state.llm
+
+
+@app.post("/ask", response_model=AskResponse)
+def ask(request: AskRequest):
+    """Answer a question from retrieved chunks, requiring valid citations."""
+    if not app.state.chunks:
+        raise HTTPException(
+            status_code=409,
+            detail="no documents ingested; call POST /ingest first",
+        )
+
+    if not app.state.index.search(request.question, top_k=request.top_k):
+        return AskResponse(
+            question=request.question,
+            answer=NO_EVIDENCE_ANSWER,
+            citations=[],
+            contexts=[],
+        )
+
+    try:
+        result = answer_question(
+            app.state.index,
+            request.question,
+            _get_llm(),
+            top_k=request.top_k,
+        )
+    except LLMConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except LLMError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return AskResponse(
+        question=request.question,
+        answer=result.answer,
+        citations=[
+            CitationModel(source=citation.source, chunk_index=citation.chunk_index)
+            for citation in result.citations
+        ],
+        contexts=result.contexts,
+    )

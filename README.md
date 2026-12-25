@@ -22,19 +22,21 @@
 - [x] 文档加载 → 切分 → 带 source / chunk_index 的片段列表 `app/ingest.py`
 - [x] 无外部依赖的 BM25 关键词检索 baseline `app/retrieval.py`
 - [x] FastAPI 接口：`POST /ingest` 与 `POST /search`
+- [x] `POST /ask`：带引用校验与无答案拒答的 RAG 回答
 - [x] 固定评测语料：6 篇原创文档 + 17 个问题
 - [x] 可复用的 BM25 评测脚本与基线结果文件
 - [x] 本地中文 Embedding 检索（BAAI/bge-small-zh-v1.5）与同集评测
 - [ ] 向量数据库与持久化索引
-- [ ] 接入 LLM，生成带引用的回答
-- [ ] Agent 工具调用、评测与部署
+- [ ] Agent 工具调用循环、评测与部署
 
 ## 技术栈
 
 - Python 3.11
 - FastAPI、Uvicorn
 - pytest
-- 后续计划：文档解析、Embedding、向量检索、LLM API、Docker
+- sentence-transformers、BAAI/bge-small-zh-v1.5
+- OpenAI 兼容的 LLM HTTP 接口
+- 后续计划：混合检索、重排、Agent 工具循环、Docker
 
 ## 快速开始
 
@@ -80,6 +82,8 @@ agent-kb/
     ingest.py         文档 → 带元数据片段列表的入库管线
     retrieval.py      BM25 关键词检索 baseline
     embedding_retrieval.py 本地 Embedding 向量检索
+    llm.py            OpenAI 兼容 LLM 客户端
+    qa.py             带引用校验与拒答的 RAG 问答
   tests/
     test_chunking.py  切分器单元测试
     test_documents.py 文档加载器单元测试
@@ -87,6 +91,8 @@ agent-kb/
     test_retrieval.py 检索单元测试
     test_api.py       API 逻辑单元测试
     test_embedding_retrieval.py Embedding 检索单元测试
+    test_qa.py        引用校验、拒答与 LLM 客户端测试
+  .env.example        LLM 环境变量示例（不要提交 .env）
   data/
     docs/             6 篇固定评测文档（RAG、切分、BM25、Embedding、API、Agent）
   eval/
@@ -183,6 +189,43 @@ POST /search
 ```
 
 每次 `/ingest` 会替换当前进程中的旧索引；索引只存在内存里，重启服务后需要重新导入。当前 `/search` 使用 BM25 关键词检索，不是语义向量检索。
+
+## 带引用的 RAG 回答：POST /ask
+
+`POST /ask` 会检索当前索引的 Top-k 片段，把它们作为上下文交给 LLM，并要求回答中的事实使用 `[source#chunk_index]` 引用。先设置 OpenAI 兼容接口环境变量（不要把 Key 写入仓库）：
+
+```powershell
+$env:LLM_API_KEY = "your-api-key"
+$env:LLM_BASE_URL = "https://api.deepseek.com"
+$env:LLM_MODEL = "deepseek-chat"
+```
+
+`LLM_BASE_URL` 和 `LLM_MODEL` 可替换为任意兼容 `/chat/completions` 的服务地址和模型名。`LLM_TIMEOUT` 可选，默认 30 秒。
+
+先调用 `/ingest`，再调用 `/ask`：
+
+```json
+POST /ask
+{
+  "question": "RAG 的基本流程是什么？",
+  "top_k": 3
+}
+```
+
+返回示例：
+
+```json
+{
+  "question": "RAG 的基本流程是什么？",
+  "answer": "RAG 先检索相关片段，再把片段作为上下文交给模型生成回答 [01-rag-overview.md#0]。",
+  "citations": [{"source": "01-rag-overview.md", "chunk_index": 0}],
+  "contexts": []
+}
+```
+
+`contexts` 会包含实际检索到的片段和分数。安全规则是：非拒答回答必须至少包含一个与检索结果完全匹配的有效引用；没有引用、引用被模型编造或检索没有命中时，接口返回 `当前知识库没有足够依据回答这个问题。`。未导入文档调用 `/ask` 返回 409；未配置 `LLM_API_KEY` 返回 503；模型服务调用失败返回 502。
+
+当前 `/ask` 使用 `/ingest` 建立的 BM25 内存索引；Embedding 的可选检索模式、混合检索和 `POST /agent/run` 工具循环作为后续迭代。
 
 ## 固定评测集与 BM25 基线
 

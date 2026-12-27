@@ -1,6 +1,9 @@
+from typing import Any
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from app.agent import run_agent
 from app.ingest import chunk_documents
 from app.llm import LLMConfigurationError, LLMError, OpenAICompatibleLLM
 from app.qa import NO_EVIDENCE_ANSWER, answer_question
@@ -60,6 +63,20 @@ class AskResponse(BaseModel):
     answer: str
     citations: list[CitationModel]
     contexts: list[SearchResult]
+
+
+class AgentRequest(BaseModel):
+    task: str = Field(min_length=1)
+    max_steps: int = Field(default=5, ge=1, le=10)
+
+
+class AgentResponse(BaseModel):
+    task: str
+    answer: str
+    citations: list[CitationModel]
+    contexts: list[SearchResult]
+    trace: list[dict[str, Any]]
+    steps: int
 
 
 @app.get("/")
@@ -143,4 +160,41 @@ def ask(request: AskRequest):
             for citation in result.citations
         ],
         contexts=result.contexts,
+    )
+
+
+@app.post("/agent/run", response_model=AgentResponse)
+def agent_run(request: AgentRequest):
+    """Run a bounded tool-calling Agent loop over the current knowledge base."""
+    if not app.state.chunks:
+        raise HTTPException(
+            status_code=409,
+            detail="no documents ingested; call POST /ingest first",
+        )
+
+    try:
+        result = run_agent(
+            app.state.index,
+            app.state.chunks,
+            request.task,
+            _get_llm(),
+            max_steps=request.max_steps,
+        )
+    except LLMConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except LLMError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return AgentResponse(
+        task=request.task,
+        answer=result.answer,
+        citations=[
+            CitationModel(source=citation.source, chunk_index=citation.chunk_index)
+            for citation in result.citations
+        ],
+        contexts=result.contexts,
+        trace=result.trace,
+        steps=result.steps,
     )

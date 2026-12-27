@@ -23,11 +23,12 @@
 - [x] 无外部依赖的 BM25 关键词检索 baseline `app/retrieval.py`
 - [x] FastAPI 接口：`POST /ingest` 与 `POST /search`
 - [x] `POST /ask`：带引用校验与无答案拒答的 RAG 回答
+- [x] `POST /agent/run`：最小工具调用循环（search_kb、list_sources、max_steps、trace、引用校验）
 - [x] 固定评测语料：6 篇原创文档 + 17 个问题
 - [x] 可复用的 BM25 评测脚本与基线结果文件
 - [x] 本地中文 Embedding 检索（BAAI/bge-small-zh-v1.5）与同集评测
 - [ ] 向量数据库与持久化索引
-- [ ] Agent 工具调用循环、评测与部署
+- [ ] 多轮对话记忆、复杂规划、Agent 专项评测与公网部署
 
 ## 技术栈
 
@@ -84,6 +85,7 @@ agent-kb/
     embedding_retrieval.py 本地 Embedding 向量检索
     llm.py            OpenAI 兼容 LLM 客户端
     qa.py             带引用校验与拒答的 RAG 问答
+    agent.py          有界工具调用 Agent 循环
   tests/
     test_chunking.py  切分器单元测试
     test_documents.py 文档加载器单元测试
@@ -92,6 +94,7 @@ agent-kb/
     test_api.py       API 逻辑单元测试
     test_embedding_retrieval.py Embedding 检索单元测试
     test_qa.py        引用校验、拒答与 LLM 客户端测试
+    test_agent.py     Agent 工具循环与引用校验测试
   .env.example        LLM 环境变量示例（不要提交 .env）
   data/
     docs/             6 篇固定评测文档（RAG、切分、BM25、Embedding、API、Agent）
@@ -225,7 +228,36 @@ POST /ask
 
 `contexts` 会包含实际检索到的片段和分数。安全规则是：非拒答回答必须至少包含一个与检索结果完全匹配的有效引用；没有引用、引用被模型编造或检索没有命中时，接口返回 `当前知识库没有足够依据回答这个问题。`。未导入文档调用 `/ask` 返回 409；未配置 `LLM_API_KEY` 返回 503；模型服务调用失败返回 502。
 
-当前 `/ask` 使用 `/ingest` 建立的 BM25 内存索引；Embedding 的可选检索模式、混合检索和 `POST /agent/run` 工具循环作为后续迭代。
+当前 `/ask` 和 `/agent/run` 使用 `/ingest` 建立的 BM25 内存索引；Embedding 作为 API 可选检索模式、混合检索和多轮对话记忆作为后续迭代。
+
+## 最小 Agent：POST /agent/run
+
+`POST /agent/run` 在 `/ask` 基础上增加了有界工具调用循环。模型可以自行决定是否调用工具、调用哪个工具以及多步检索，直到给出最终答案或达到最大步数。
+
+当前可用工具：
+
+- `search_kb(query, top_k)`：调用当前检索索引，返回片段、来源、序号和分数；`top_k` 限制为 1 到 5。
+- `list_sources()`：列出知识库里的来源文档及各自片段数。
+
+请求示例：
+
+```json
+POST /agent/run
+{
+  "task": "比较 BM25 与 Embedding 的优缺点，并给出文档依据",
+  "max_steps": 5
+}
+```
+
+响应包含：
+
+- `answer`：最终回答；
+- `citations`：经过校验的 `source + chunk_index`；
+- `contexts`：工具实际返回过的唯一片段；
+- `trace`：每一步的工具名、参数、观察结果或最终回答；
+- `steps`：实际使用的模型回合数。
+
+控制规则：默认 `max_steps=5`，允许 1 到 10；未知工具、非法参数和工具错误会作为 observation 返回给模型；非拒答最终回答必须至少包含一个来自 `contexts` 的有效引用，否则统一返回无依据答复；达到最大步数仍未形成有效回答时返回步数上限提示。当前工具循环使用 BM25 内存索引，DeepSeek 的 `deepseek-chat` 支持 OpenAI 风格的工具调用协议。
 
 ## 固定评测集与 BM25 基线
 

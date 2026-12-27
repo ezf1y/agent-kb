@@ -38,7 +38,7 @@ class OpenAICompatibleLLM:
         api_key = os.getenv("LLM_API_KEY", "").strip()
         if not api_key:
             raise LLMConfigurationError(
-                "LLM_API_KEY is not configured; set it before calling /ask"
+                "LLM_API_KEY is not configured; set it before calling the LLM"
             )
 
         base_url = os.getenv("LLM_BASE_URL", "https://api.deepseek.com").strip()
@@ -60,13 +60,22 @@ class OpenAICompatibleLLM:
             )
         )
 
-    def chat(self, messages: list[dict[str, str]]) -> str:
+    def complete(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        tools: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Return the assistant message, including optional ``tool_calls``."""
         payload: dict[str, Any] = {
             "model": self.config.model,
             "messages": messages,
             "temperature": 0,
             "stream": False,
         }
+        if tools:
+            payload["tools"] = tools
+            payload["tool_choice"] = "auto"
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         req = request.Request(
             self.config.endpoint,
@@ -90,9 +99,21 @@ class OpenAICompatibleLLM:
             raise LLMError("LLM returned invalid JSON") from exc
 
         try:
-            content = response_data["choices"][0]["message"]["content"]
+            message = response_data["choices"][0]["message"]
         except (KeyError, IndexError, TypeError) as exc:
-            raise LLMError("LLM response does not contain choices[0].message.content") from exc
+            raise LLMError("LLM response does not contain choices[0].message") from exc
+        if not isinstance(message, dict):
+            raise LLMError("LLM returned an invalid assistant message")
+
+        content = message.get("content")
+        tool_calls = message.get("tool_calls")
+        if not tool_calls and (not isinstance(content, str) or not content.strip()):
+            raise LLMError("LLM returned neither content nor tool calls")
+        return message
+
+    def chat(self, messages: list[dict[str, Any]]) -> str:
+        message = self.complete(messages)
+        content = message.get("content")
         if not isinstance(content, str) or not content.strip():
             raise LLMError("LLM returned an empty answer")
         return content.strip()

@@ -53,7 +53,7 @@ def build_messages(question: str, contexts: list[dict[str, Any]]) -> list[dict[s
     ]
 
 
-def _valid_citations(
+def extract_valid_citations(
     answer: str,
     contexts: list[dict[str, Any]],
 ) -> list[Citation]:
@@ -88,7 +88,7 @@ def answer_question(
     if raw_answer.strip() == NO_EVIDENCE_ANSWER:
         return AnswerResult(answer=NO_EVIDENCE_ANSWER, citations=[], contexts=contexts)
 
-    citations = _valid_citations(raw_answer, contexts)
+    citations = extract_valid_citations(raw_answer, contexts)
     if not citations:
         return AnswerResult(answer=NO_EVIDENCE_ANSWER, citations=[], contexts=contexts)
 

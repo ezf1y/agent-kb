@@ -2,7 +2,7 @@
 
 ## 服务概览
 
-agent-kb 是一个代码优先的知识库 RAG 实验项目，目前使用 FastAPI 提供 HTTP 接口，使用纯 Python 的 BM25 作为第一版检索 baseline。当前数据只保存在进程内存中，还没有接入 Embedding 模型、向量数据库或大语言模型生成回答。服务启动后可以访问 /docs 查看交互式接口文档，访问 /health 检查服务状态。
+agent-kb 是一个代码优先的知识库 RAG / Agent 实验项目，使用 FastAPI 提供 HTTP 接口。项目同时实现了纯 Python 的 BM25 关键词检索和一个基于 BAAI/bge-small-zh-v1.5 的本地 Embedding 检索模块；固定评测集上 BM25 的 Hit@1 为 0.8667、MRR@3 为 0.9222，Embedding 的 Hit@1 为 0.9333、MRR@3 为 0.9556。当前 API 的 /search、/ask 和 Agent 的 search_kb 仍默认使用 BM25 内存索引，Embedding 还没有作为 API 可选模式接入，也没有实现混合检索。当前数据只保存在进程内存中，没有持久化向量数据库；/ask 和 /agent/run 已通过 OpenAI 兼容接口接入大语言模型。服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。
 
 ## POST /ingest
 
@@ -12,6 +12,14 @@ POST /ingest 用于导入文档片段并建立检索索引。请求体包含 doc
 
 POST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。
 
+## POST /ask
+
+POST /ask 接收 question 和 top_k，先检索当前 BM25 索引的 Top-k 片段，再把片段作为上下文交给大语言模型生成回答。系统提示词要求模型只依据检索上下文回答，并用 [source#chunk_index] 标注引用；返回字段包含 answer、citations、contexts。非拒答回答必须包含至少一个与检索结果完全匹配的有效引用；没有引用、引用被编造或检索没有命中时，接口返回“当前知识库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。
+
+## POST /agent/run
+
+POST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前 BM25 索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。当前 Agent 仍使用 BM25 内存索引，尚未接入 Embedding 或混合检索。
+
 ## 当前限制
 
-目前的检索是关键词检索，不理解同义表达；服务也没有用户登录、权限控制、持久化存储或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。
+当前 API 默认仍使用 BM25 关键词检索，不理解同义表达；Embedding 只完成了检索模块和离线评测，尚未接入 API 可选 retriever 或 Agent 工具。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。

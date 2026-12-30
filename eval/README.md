@@ -37,6 +37,14 @@
 
 结果写入 `eval/results/embedding_bge_small_zh.json`。更新项目说明文档后的 17 题基线：BM25 Hit@1=0.8667、MRR@3=0.9222；Embedding Hit@1=0.9333、MRR@3=0.9556；两者 Hit@3 均为 1.0，且都不能可靠拒答 q16/q17。
 
+运行混合检索评测：
+
+```powershell
+./.venv/Scripts/python.exe eval/evaluate_hybrid.py --local-files-only
+```
+
+结果写入 `eval/results/hybrid_rrf.json`。当前小评测集上 RRF 与单独 Embedding 指标相同（Hit@1=0.9333、Hit@3=1.0、MRR@3=0.9556），没有额外提升；保留结果用于后续更大语料和重排实验的对照。
+
 ## 如何解读结果
 
 - `rank = 1`：Top-1 命中，既算 Hit@1 也计入 MRR。

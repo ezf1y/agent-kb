@@ -123,7 +123,7 @@
       "returned_scores": [
         0.6782243251800537,
         0.6158063411712646,
-        0.5811726450920105
+        0.5428571701049805
       ],
       "returned_chunks": [
         {
@@ -141,8 +141,8 @@
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 1,
-          "text": "态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的",
-          "score": 0.5811726450920105
+          "text": "服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size、overlap 和可选的 retriever；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并根据 retriever 选择 BM25、Embedding 或混合索引，默认仍为 bm25。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query、retriever 与 results。results 中的每条记录包含 source、chunk_inde",
+          "score": 0.5428571701049805
         }
       ]
     },
@@ -164,12 +164,12 @@
       "returned_sources": [
         "02-chunking.md",
         "02-chunking.md",
-        "05-agent-kb-api.md"
+        "01-rag-overview.md"
       ],
       "returned_scores": [
         0.606471836566925,
         0.5330724716186523,
-        0.4978190064430237
+        0.49102386832237244
       ],
       "returned_chunks": [
         {
@@ -185,10 +185,10 @@
           "score": 0.5330724716186523
         },
         {
-          "source": "05-agent-kb-api.md",
-          "chunk_index": 2,
-          "text": "该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## POST /ask\n\nPOST /ask 接收 question 和 top_k，先检索当前 BM25 索引的 Top-k 片段，再把片段作为上下文交给大语言模型生成回答。系统提示词要求模型只依据检索上下文回答，并用 [source#chunk_index] 标注引用；返回字段包含 answer、citations、contexts。非拒答回答必须包含至少一个与检索结果完全匹配的有效引用；没有引用、引用被编造或检索没有命中时，接口返回“当前知识库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。\n\n## POST /agent/run\n\nPOST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources(",
-          "score": 0.4978190064430237
+          "source": "01-rag-overview.md",
+          "chunk_index": 1,
+          "text": " 片段，把片段和问题一起放进提示词，让大模型基于给定上下文回答，并尽量标注来源。\n\n## RAG 的边界\n\nRAG 并不能保证模型永远说真话。检索没找到正确材料、片段被切得不完整、上下文里混入无关内容，都会影响最终回答。因此需要分别评估检索质量和回答质量，并保留失败案例。RAG 主要改变的是模型获取信息的方式，通常不会改变模型本身的参数。\n",
+          "score": 0.49102386832237244
         }
       ]
     },
@@ -210,32 +210,32 @@
       "rank": 1,
       "returned_sources": [
         "05-agent-kb-api.md",
-        "05-agent-kb-api.md",
+        "02-chunking.md",
         "05-agent-kb-api.md"
       ],
       "returned_scores": [
-        0.6938284039497375,
-        0.6061438322067261,
-        0.5756285786628723
+        0.6987703442573547,
+        0.5662062168121338,
+        0.5595067739486694
       ],
       "returned_chunks": [
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 0,
-          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG / Agent 实验项目，使用 FastAPI 提供 HTTP 接口。项目同时实现了纯 Python 的 BM25 关键词检索和一个基于 BAAI/bge-small-zh-v1.5 的本地 Embedding 检索模块；固定评测集上 BM25 的 Hit@1 为 0.8667、MRR@3 为 0.9222，Embedding 的 Hit@1 为 0.9333、MRR@3 为 0.9556。当前 API 的 /search、/ask 和 Agent 的 search_kb 仍默认使用 BM25 内存索引，Embedding 还没有作为 API 可选模式接入，也没有实现混合检索。当前数据只保存在进程内存中，没有持久化向量数据库；/ask 和 /agent/run 已通过 OpenAI 兼容接口接入大语言模型。服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。",
-          "score": 0.6938284039497375
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG / Agent 实验项目，使用 FastAPI 提供 HTTP 接口。项目同时实现了纯 Python 的 BM25 关键词检索、基于 BAAI/bge-small-zh-v1.5 的本地 Embedding 检索，以及使用 Reciprocal Rank Fusion 的混合检索；固定评测集上 BM25 的 Hit@1 为 0.8667、Embedding 的 Hit@1 为 0.9333，混合检索的 Hit@1 也为 0.9333。API 的 /ingest 支持通过 retriever 参数选择 bm25、embedding 或 hybrid，默认 bm25；/search、/ask 和 Agent 的 search_kb 会使用当前选中的索引。当前数据只保存在进程内存中，没有持久化向量数据库；/ask 和 /agent/run 已通过 OpenAI 兼容接口接入大语言模型。服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /",
+          "score": 0.6987703442573547
+        },
+        {
+          "source": "02-chunking.md",
+          "chunk_index": 1,
+          "text": "起步设置是把 overlap 设为 chunk_size 的 10% 到 20%，然后根据真实文档和评测结果调整，而没有适用于所有语料的固定最佳值。\n\n## 切分策略与元数据\n\n最基础的切分方式是固定长度滑窗切分，它实现简单、结果可预测，但不理解标题、段落和句子。更进一步的策略可以按 Markdown 标题、段落、递归分隔符或语义边界切分。无论使用哪种策略，片段都应保留 source、chunk_index 和 text 等元数据：source 说明来自哪篇文档，chunk_index 说明是文档中的第几块，text 是原始文本内容。\n",
+          "score": 0.5662062168121338
         },
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 2,
-          "text": "该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## POST /ask\n\nPOST /ask 接收 question 和 top_k，先检索当前 BM25 索引的 Top-k 片段，再把片段作为上下文交给大语言模型生成回答。系统提示词要求模型只依据检索上下文回答，并用 [source#chunk_index] 标注引用；返回字段包含 answer、citations、contexts。非拒答回答必须包含至少一个与检索结果完全匹配的有效引用；没有引用、引用被编造或检索没有命中时，接口返回“当前知识库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。\n\n## POST /agent/run\n\nPOST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources(",
-          "score": 0.6061438322067261
-        },
-        {
-          "source": "05-agent-kb-api.md",
-          "chunk_index": 3,
-          "text": "调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前 BM25 索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。当前 Agent 仍使用 BM25 内存索引，尚未接入 Embedding 或混合检索。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索，不理解同义表达；Embedding 只完成了检索模块和离线评测，尚未接入 API 可选 retriever 或 Agent 工具。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
-          "score": 0.5756285786628723
+          "text": "iever 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文；score 在 bm25 模式下是 BM25 分数，在 embedding 模式下是余弦相似度，在 hybrid 模式下是 RRF 融合分数。结果按对应分数从高到低排列；top_k 为 0 或负数时，请求会被校验拒绝。\n\n## POST /ask\n\nPOST /ask 接收 question 和 top_k，先检索当前已选索引的 Top-k 片段，再把片段作为上下文交给大语言模型生成回答。系统提示词要求模型只依据检索上下文回答，并用 [source#chunk_index] 标注引用；返回字段包含 answer、citations、contexts。非拒答回答必须包含至少一个与检索结果完全匹配的有效引用；没有引用、引用被编造或检索没有命中时，接口返回“当前知识库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503",
+          "score": 0.5595067739486694
         }
       ]
     },
@@ -444,22 +444,22 @@
         "04-embeddings-and-vector-search.md"
       ],
       "returned_scores": [
-        0.6053019762039185,
-        0.578055739402771,
+        0.658985435962677,
+        0.5559559464454651,
         0.520301342010498
       ],
       "returned_chunks": [
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 1,
-          "text": "态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的",
-          "score": 0.6053019762039185
+          "text": "服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size、overlap 和可选的 retriever；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并根据 retriever 选择 BM25、Embedding 或混合索引，默认仍为 bm25。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query、retriever 与 results。results 中的每条记录包含 source、chunk_inde",
+          "score": 0.658985435962677
         },
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 3,
-          "text": "调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前 BM25 索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。当前 Agent 仍使用 BM25 内存索引，尚未接入 Embedding 或混合检索。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索，不理解同义表达；Embedding 只完成了检索模块和离线评测，尚未接入 API 可选 retriever 或 Agent 工具。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
-          "score": 0.578055739402771
+          "text": "库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。\n\n## POST /agent/run\n\nPOST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前已选索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索；Embedding 和混合检索需要先准备本地模型并调用 /ingest 时显式选择。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排、向量数据库或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.5559559464454651
         },
         {
           "source": "04-embeddings-and-vector-search.md",
@@ -491,28 +491,28 @@
         "05-agent-kb-api.md"
       ],
       "returned_scores": [
-        0.6230258941650391,
-        0.6196383833885193,
-        0.583778977394104
+        0.6369192004203796,
+        0.6032664179801941,
+        0.5631312131881714
       ],
       "returned_chunks": [
         {
           "source": "05-agent-kb-api.md",
-          "chunk_index": 1,
-          "text": "态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的",
-          "score": 0.6230258941650391
-        },
-        {
-          "source": "05-agent-kb-api.md",
           "chunk_index": 2,
-          "text": "该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## POST /ask\n\nPOST /ask 接收 question 和 top_k，先检索当前 BM25 索引的 Top-k 片段，再把片段作为上下文交给大语言模型生成回答。系统提示词要求模型只依据检索上下文回答，并用 [source#chunk_index] 标注引用；返回字段包含 answer、citations、contexts。非拒答回答必须包含至少一个与检索结果完全匹配的有效引用；没有引用、引用被编造或检索没有命中时，接口返回“当前知识库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。\n\n## POST /agent/run\n\nPOST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources(",
-          "score": 0.6196383833885193
+          "text": "iever 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文；score 在 bm25 模式下是 BM25 分数，在 embedding 模式下是余弦相似度，在 hybrid 模式下是 RRF 融合分数。结果按对应分数从高到低排列；top_k 为 0 或负数时，请求会被校验拒绝。\n\n## POST /ask\n\nPOST /ask 接收 question 和 top_k，先检索当前已选索引的 Top-k 片段，再把片段作为上下文交给大语言模型生成回答。系统提示词要求模型只依据检索上下文回答，并用 [source#chunk_index] 标注引用；返回字段包含 answer、citations、contexts。非拒答回答必须包含至少一个与检索结果完全匹配的有效引用；没有引用、引用被编造或检索没有命中时，接口返回“当前知识库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503",
+          "score": 0.6369192004203796
         },
         {
           "source": "05-agent-kb-api.md",
-          "chunk_index": 3,
-          "text": "调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前 BM25 索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。当前 Agent 仍使用 BM25 内存索引，尚未接入 Embedding 或混合检索。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索，不理解同义表达；Embedding 只完成了检索模块和离线评测，尚未接入 API 可选 retriever 或 Agent 工具。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
-          "score": 0.583778977394104
+          "chunk_index": 1,
+          "text": "服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size、overlap 和可选的 retriever；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并根据 retriever 选择 BM25、Embedding 或混合索引，默认仍为 bm25。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query、retriever 与 results。results 中的每条记录包含 source、chunk_inde",
+          "score": 0.6032664179801941
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 0,
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG / Agent 实验项目，使用 FastAPI 提供 HTTP 接口。项目同时实现了纯 Python 的 BM25 关键词检索、基于 BAAI/bge-small-zh-v1.5 的本地 Embedding 检索，以及使用 Reciprocal Rank Fusion 的混合检索；固定评测集上 BM25 的 Hit@1 为 0.8667、Embedding 的 Hit@1 为 0.9333，混合检索的 Hit@1 也为 0.9333。API 的 /ingest 支持通过 retriever 参数选择 bm25、embedding 或 hybrid，默认 bm25；/search、/ask 和 Agent 的 search_kb 会使用当前选中的索引。当前数据只保存在进程内存中，没有持久化向量数据库；/ask 和 /agent/run 已通过 OpenAI 兼容接口接入大语言模型。服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /",
+          "score": 0.5631312131881714
         }
       ]
     },
@@ -534,13 +534,13 @@
       "rank": 1,
       "returned_sources": [
         "06-agent-and-evaluation.md",
-        "05-agent-kb-api.md",
-        "06-agent-and-evaluation.md"
+        "06-agent-and-evaluation.md",
+        "05-agent-kb-api.md"
       ],
       "returned_scores": [
         0.7226629853248596,
-        0.6708276271820068,
-        0.5972005128860474
+        0.5972005128860474,
+        0.5904636979103088
       ],
       "returned_chunks": [
         {
@@ -550,16 +550,16 @@
           "score": 0.7226629853248596
         },
         {
-          "source": "05-agent-kb-api.md",
-          "chunk_index": 3,
-          "text": "调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前 BM25 索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。当前 Agent 仍使用 BM25 内存索引，尚未接入 Embedding 或混合检索。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索，不理解同义表达；Embedding 只完成了检索模块和离线评测，尚未接入 API 可选 retriever 或 Agent 工具。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
-          "score": 0.6708276271820068
-        },
-        {
           "source": "06-agent-and-evaluation.md",
           "chunk_index": 1,
           "text": "种说法的语义题和知识库无法回答的干扰题。知识库没有答案的问题不应被强行回答，系统应该说明缺少依据。每次修改 chunking、分词、检索模型或提示词后，都在同一套问题集上重新跑一遍并记录变化，才能判断改动是否真的有效。\n\n## Agent 评测\n\n对于会调用工具的 Agent，除了最终回答是否正确，还需要记录任务完成率、工具调用是否正确、平均步数、失败恢复情况、延迟和成本。可观测性日志应能追踪一次请求经过了哪些步骤、调用了什么工具、命中了哪些片段，以及在哪一步失败。这样才能根据失败案例调整计划，而不是只凭感觉增加提示词。\n",
           "score": 0.5972005128860474
+        },
+        {
+          "source": "05-agent-kb-api.md",
+          "chunk_index": 3,
+          "text": "库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。\n\n## POST /agent/run\n\nPOST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前已选索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索；Embedding 和混合检索需要先准备本地模型并调用 /ingest 时显式选择。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排、向量数据库或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.5904636979103088
         }
       ]
     },
@@ -635,7 +635,7 @@
       "returned_scores": [
         0.6034706830978394,
         0.5945020318031311,
-        0.5737816095352173
+        0.5333245396614075
       ],
       "returned_chunks": [
         {
@@ -653,8 +653,8 @@
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 2,
-          "text": "该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的片段会被返回，结果按分数从高到低排列。top_k 为 0 或负数时，请求会被校验拒绝。\n\n## POST /ask\n\nPOST /ask 接收 question 和 top_k，先检索当前 BM25 索引的 Top-k 片段，再把片段作为上下文交给大语言模型生成回答。系统提示词要求模型只依据检索上下文回答，并用 [source#chunk_index] 标注引用；返回字段包含 answer、citations、contexts。非拒答回答必须包含至少一个与检索结果完全匹配的有效引用；没有引用、引用被编造或检索没有命中时，接口返回“当前知识库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。\n\n## POST /agent/run\n\nPOST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources(",
-          "score": 0.5737816095352173
+          "text": "iever 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文；score 在 bm25 模式下是 BM25 分数，在 embedding 模式下是余弦相似度，在 hybrid 模式下是 RRF 融合分数。结果按对应分数从高到低排列；top_k 为 0 或负数时，请求会被校验拒绝。\n\n## POST /ask\n\nPOST /ask 接收 question 和 top_k，先检索当前已选索引的 Top-k 片段，再把片段作为上下文交给大语言模型生成回答。系统提示词要求模型只依据检索上下文回答，并用 [source#chunk_index] 标注引用；返回字段包含 answer、citations、contexts。非拒答回答必须包含至少一个与检索结果完全匹配的有效引用；没有引用、引用被编造或检索没有命中时，接口返回“当前知识库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503",
+          "score": 0.5333245396614075
         }
       ]
     },
@@ -682,7 +682,7 @@
       "returned_scores": [
         0.5441949367523193,
         0.5360548496246338,
-        0.5200181603431702
+        0.48064762353897095
       ],
       "returned_chunks": [
         {
@@ -700,8 +700,8 @@
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 3,
-          "text": "调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前 BM25 索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。当前 Agent 仍使用 BM25 内存索引，尚未接入 Embedding 或混合检索。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索，不理解同义表达；Embedding 只完成了检索模块和离线评测，尚未接入 API 可选 retriever 或 Agent 工具。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
-          "score": 0.5200181603431702
+          "text": "库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。\n\n## POST /agent/run\n\nPOST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前已选索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索；Embedding 和混合检索需要先准备本地模型并调用 /ingest 时显式选择。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排、向量数据库或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.48064762353897095
         }
       ]
     },
@@ -719,28 +719,28 @@
         "05-agent-kb-api.md"
       ],
       "returned_scores": [
-        0.5397683382034302,
-        0.4428088068962097,
-        0.427202433347702
+        0.5535218715667725,
+        0.4481908679008484,
+        0.43190521001815796
       ],
       "returned_chunks": [
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 0,
-          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG / Agent 实验项目，使用 FastAPI 提供 HTTP 接口。项目同时实现了纯 Python 的 BM25 关键词检索和一个基于 BAAI/bge-small-zh-v1.5 的本地 Embedding 检索模块；固定评测集上 BM25 的 Hit@1 为 0.8667、MRR@3 为 0.9222，Embedding 的 Hit@1 为 0.9333、MRR@3 为 0.9556。当前 API 的 /search、/ask 和 Agent 的 search_kb 仍默认使用 BM25 内存索引，Embedding 还没有作为 API 可选模式接入，也没有实现混合检索。当前数据只保存在进程内存中，没有持久化向量数据库；/ask 和 /agent/run 已通过 OpenAI 兼容接口接入大语言模型。服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。",
-          "score": 0.5397683382034302
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG / Agent 实验项目，使用 FastAPI 提供 HTTP 接口。项目同时实现了纯 Python 的 BM25 关键词检索、基于 BAAI/bge-small-zh-v1.5 的本地 Embedding 检索，以及使用 Reciprocal Rank Fusion 的混合检索；固定评测集上 BM25 的 Hit@1 为 0.8667、Embedding 的 Hit@1 为 0.9333，混合检索的 Hit@1 也为 0.9333。API 的 /ingest 支持通过 retriever 参数选择 bm25、embedding 或 hybrid，默认 bm25；/search、/ask 和 Agent 的 search_kb 会使用当前选中的索引。当前数据只保存在进程内存中，没有持久化向量数据库；/ask 和 /agent/run 已通过 OpenAI 兼容接口接入大语言模型。服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /",
+          "score": 0.5535218715667725
         },
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 1,
-          "text": "态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size 和 overlap；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并用它重新创建 BM25 索引。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query 与 results。results 中的每条记录包含 source、chunk_index、text 和 score。source 表示来源文档，chunk_index 是该片段在来源文档中的序号，text 是片段原文，score 是 BM25 分数。只有分数大于 0 的",
-          "score": 0.4428088068962097
+          "text": "服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。请求体包含 documents、chunk_size、overlap 和可选的 retriever；每个 document 都有 source 和 text 字段。服务会按 chunk_size 和 overlap 调用文档入库管线，生成带 source、chunk_index、text 的片段列表，并根据 retriever 选择 BM25、Embedding 或混合索引，默认仍为 bm25。每次调用 /ingest 都会替换当前进程中的旧索引；索引只存在内存里，服务重启后需要重新导入。如果 overlap 大于等于 chunk_size 或 chunk_size 不大于 0，请求会返回错误。\n\n## POST /search\n\nPOST /search 接收 query 和 top_k，返回 query、retriever 与 results。results 中的每条记录包含 source、chunk_inde",
+          "score": 0.4481908679008484
         },
         {
           "source": "05-agent-kb-api.md",
           "chunk_index": 3,
-          "text": "调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前 BM25 索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。当前 Agent 仍使用 BM25 内存索引，尚未接入 Embedding 或混合检索。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索，不理解同义表达；Embedding 只完成了检索模块和离线评测，尚未接入 API 可选 retriever 或 Agent 工具。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
-          "score": 0.427202433347702
+          "text": "库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。\n\n## POST /agent/run\n\nPOST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前已选索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索；Embedding 和混合检索需要先准备本地模型并调用 /ingest 时显式选择。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排、向量数据库或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.43190521001815796
         }
       ],
       "returned_any": true
@@ -759,22 +759,22 @@
         "04-embeddings-and-vector-search.md"
       ],
       "returned_scores": [
-        0.45636290311813354,
-        0.4527164101600647,
+        0.4574691653251648,
+        0.4569269120693207,
         0.4499187767505646
       ],
       "returned_chunks": [
         {
           "source": "05-agent-kb-api.md",
-          "chunk_index": 3,
-          "text": "调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前 BM25 索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。当前 Agent 仍使用 BM25 内存索引，尚未接入 Embedding 或混合检索。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索，不理解同义表达；Embedding 只完成了检索模块和离线评测，尚未接入 API 可选 retriever 或 Agent 工具。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
-          "score": 0.45636290311813354
+          "chunk_index": 0,
+          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG / Agent 实验项目，使用 FastAPI 提供 HTTP 接口。项目同时实现了纯 Python 的 BM25 关键词检索、基于 BAAI/bge-small-zh-v1.5 的本地 Embedding 检索，以及使用 Reciprocal Rank Fusion 的混合检索；固定评测集上 BM25 的 Hit@1 为 0.8667、Embedding 的 Hit@1 为 0.9333，混合检索的 Hit@1 也为 0.9333。API 的 /ingest 支持通过 retriever 参数选择 bm25、embedding 或 hybrid，默认 bm25；/search、/ask 和 Agent 的 search_kb 会使用当前选中的索引。当前数据只保存在进程内存中，没有持久化向量数据库；/ask 和 /agent/run 已通过 OpenAI 兼容接口接入大语言模型。服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /",
+          "score": 0.4574691653251648
         },
         {
           "source": "05-agent-kb-api.md",
-          "chunk_index": 0,
-          "text": "# agent-kb API 使用说明\n\n## 服务概览\n\nagent-kb 是一个代码优先的知识库 RAG / Agent 实验项目，使用 FastAPI 提供 HTTP 接口。项目同时实现了纯 Python 的 BM25 关键词检索和一个基于 BAAI/bge-small-zh-v1.5 的本地 Embedding 检索模块；固定评测集上 BM25 的 Hit@1 为 0.8667、MRR@3 为 0.9222，Embedding 的 Hit@1 为 0.9333、MRR@3 为 0.9556。当前 API 的 /search、/ask 和 Agent 的 search_kb 仍默认使用 BM25 内存索引，Embedding 还没有作为 API 可选模式接入，也没有实现混合检索。当前数据只保存在进程内存中，没有持久化向量数据库；/ask 和 /agent/run 已通过 OpenAI 兼容接口接入大语言模型。服务启动后可以访问 /docs 查看接口文档，访问 /health 检查状态。\n\n## POST /ingest\n\nPOST /ingest 用于导入文档片段并建立检索索引。",
-          "score": 0.4527164101600647
+          "chunk_index": 3,
+          "text": "库没有足够依据回答这个问题。”。未导入文档返回 409，未配置 LLM_API_KEY 返回 503，模型服务失败返回 502。\n\n## POST /agent/run\n\nPOST /agent/run 接收 task 和 max_steps，运行有界工具调用循环。可用工具为 search_kb(query, top_k) 和 list_sources()：前者检索当前已选索引并返回片段与分数，后者列出知识库来源文档及片段数。模型可以多步调用工具，返回结果包含 answer、citations、contexts、trace 和 steps。默认 max_steps 为 5，允许 1 到 10；达到最大步数仍没有有效回答时返回步数上限提示。\n\n## 当前限制\n\n当前 API 默认仍使用 BM25 关键词检索；Embedding 和混合检索需要先准备本地模型并调用 /ingest 时显式选择。服务还没有用户登录、权限控制、持久化存储、多轮对话记忆、重排、向量数据库或并发写入保护，因此适合本地实验和学习，不应直接当作生产系统使用。\n",
+          "score": 0.4569269120693207
         },
         {
           "source": "04-embeddings-and-vector-search.md",

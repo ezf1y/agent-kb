@@ -27,6 +27,7 @@
 - [x] 固定评测语料：6 篇原创文档 + 17 个问题
 - [x] 可复用的 BM25 评测脚本与基线结果文件
 - [x] 本地中文 Embedding 检索（BAAI/bge-small-zh-v1.5）与同集评测
+- [x] BM25 + Embedding 的 RRF 混合检索与同集评测；`/ingest` 支持 `bm25`、`embedding`、`hybrid` 三种模式
 - [ ] 向量数据库与持久化索引
 - [ ] 多轮对话记忆、复杂规划、Agent 专项评测与公网部署
 
@@ -37,7 +38,7 @@
 - pytest
 - sentence-transformers、BAAI/bge-small-zh-v1.5
 - OpenAI 兼容的 LLM HTTP 接口
-- 后续计划：混合检索、重排、Agent 工具循环、Docker
+- 后续计划：重排、向量数据库/持久化、多轮对话记忆、Agent 专项评测、Docker/CI
 
 ## 快速开始
 
@@ -83,6 +84,7 @@ agent-kb/
     ingest.py         文档 → 带元数据片段列表的入库管线
     retrieval.py      BM25 关键词检索 baseline
     embedding_retrieval.py 本地 Embedding 向量检索
+    hybrid.py         RRF 混合检索
     llm.py            OpenAI 兼容 LLM 客户端
     qa.py             带引用校验与拒答的 RAG 问答
     agent.py          有界工具调用 Agent 循环
@@ -93,6 +95,7 @@ agent-kb/
     test_retrieval.py 检索单元测试
     test_api.py       API 逻辑单元测试
     test_embedding_retrieval.py Embedding 检索单元测试
+    test_hybrid.py    RRF 与 API retriever 模式测试
     test_qa.py        引用校验、拒答与 LLM 客户端测试
     test_agent.py     Agent 工具循环与引用校验测试
   .env.example        LLM 环境变量示例（不要提交 .env）
@@ -177,9 +180,12 @@ POST /ingest
     {"source": "rag.md", "text": "RAG 使用向量检索查找相关文档。"}
   ],
   "chunk_size": 500,
-  "overlap": 50
+  "overlap": 50,
+  "retriever": "bm25"
 }
 ```
+
+`retriever` 可选 `bm25`、`embedding`、`hybrid`，默认 `bm25`。选择 `embedding` 或 `hybrid` 前需要先准备本地 BGE 模型；模型已缓存后可设置 `EMBEDDING_LOCAL_FILES_ONLY=1`（API 默认按离线缓存加载），首次下载可运行一次 `eval/evaluate_embedding.py`。
 
 再调用 `/search` 检索 Top-k 片段：
 
@@ -191,7 +197,7 @@ POST /search
 }
 ```
 
-每次 `/ingest` 会替换当前进程中的旧索引；索引只存在内存里，重启服务后需要重新导入。当前 `/search` 使用 BM25 关键词检索，不是语义向量检索。
+每次 `/ingest` 会替换当前进程中的旧索引；索引只存在内存里，重启服务后需要重新导入。`/search` 会使用 `/ingest` 时选定的检索模式；默认 BM25，也可以选择 Embedding 或混合检索。
 
 ## 带引用的 RAG 回答：POST /ask
 
@@ -228,7 +234,7 @@ POST /ask
 
 `contexts` 会包含实际检索到的片段和分数。安全规则是：非拒答回答必须至少包含一个与检索结果完全匹配的有效引用；没有引用、引用被模型编造或检索没有命中时，接口返回 `当前知识库没有足够依据回答这个问题。`。未导入文档调用 `/ask` 返回 409；未配置 `LLM_API_KEY` 返回 503；模型服务调用失败返回 502。
 
-当前 `/ask` 和 `/agent/run` 使用 `/ingest` 建立的 BM25 内存索引；Embedding 作为 API 可选检索模式、混合检索和多轮对话记忆作为后续迭代。
+当前 `/ask` 和 `/agent/run` 使用 `/ingest` 时选定的索引（默认 BM25，可显式选择 Embedding 或 hybrid）；多轮对话记忆和 Agent 专项评测作为后续迭代。
 
 ## 最小 Agent：POST /agent/run
 
@@ -257,11 +263,11 @@ POST /agent/run
 - `trace`：每一步的工具名、参数、观察结果或最终回答；
 - `steps`：实际使用的模型回合数。
 
-控制规则：默认 `max_steps=5`，允许 1 到 10；未知工具、非法参数和工具错误会作为 observation 返回给模型；非拒答最终回答必须至少包含一个来自 `contexts` 的有效引用，否则统一返回无依据答复；达到最大步数仍未形成有效回答时返回步数上限提示。当前工具循环使用 BM25 内存索引，DeepSeek 的 `deepseek-chat` 支持 OpenAI 风格的工具调用协议。
+控制规则：默认 `max_steps=5`，允许 1 到 10；未知工具、非法参数和工具错误会作为 observation 返回给模型；非拒答最终回答必须至少包含一个来自 `contexts` 的有效引用，否则统一返回无依据答复；达到最大步数仍未形成有效回答时返回步数上限提示。工具循环使用 `/ingest` 时选定的当前索引，DeepSeek 的 `deepseek-chat` 支持 OpenAI 风格的工具调用协议。
 
 ## 固定评测集与 BM25 基线
 
-`data/docs/` 下有 6 篇原创短文，`eval/questions.json` 包含 13 个事实题、2 个语义改写题和 2 个知识库无法回答的干扰题。在 `chunk_size=500, overlap=50` 下，更新项目说明文档后的当前 BM25 基线结果为：15 道可回答题 Hit@1 = 13/15、Hit@3 = 15/15、MRR@3 ≈ 0.9222；两道不可回答题仍会返回一些关键词重合片段，说明 BM25 无法判断“检索到的材料是否足以回答问题”。这些结果用于和后续 Embedding、混合检索及 LLM 回答对比。
+`data/docs/` 下有 6 篇原创短文，`eval/questions.json` 包含 13 个事实题、2 个语义改写题和 2 个知识库无法回答的干扰题。在 `chunk_size=500, overlap=50` 下，更新项目说明文档后的当前 BM25 基线结果为：15 道可回答题 Hit@1 = 13/15、Hit@3 = 15/15、MRR@3 ≈ 0.9222；两道不可回答题仍会返回一些关键词重合片段，说明 BM25 无法判断“检索到的材料是否足以回答问题”。这些结果用于和 Embedding、混合检索及 LLM 回答对比。
 
 重新运行评测并生成完整结果：
 
@@ -279,7 +285,7 @@ POST /agent/run
 ./.venv/Scripts/python.exe eval/evaluate_embedding.py
 ```
 
-结果写入 `eval/results/embedding_bge_small_zh.json`，可与 `bm25_baseline.json` 对比。Embedding 检索解决的是同义改写和语义相近问题，不是生成答案；当前 API 默认仍使用 BM25，后续再接入混合检索和 LLM。
+结果写入 `eval/results/embedding_bge_small_zh.json`，可与 `bm25_baseline.json` 对比。Embedding 检索解决的是同义改写和语义相近问题，不是生成答案；API 默认仍为 BM25，但可在 `/ingest` 时传入 `retriever="embedding"` 选择此模式。
 
 模型已经缓存后，可以加 `--local-files-only` 完全离线运行：
 
@@ -293,8 +299,19 @@ POST /agent/run
 |---|---:|---:|---:|---:|
 | BM25 | 0.8667 | 1.0000 | 0.9222 | 2/2 |
 | BGE-small-zh-v1.5 Embedding | 0.9333 | 1.0000 | 0.9556 | 2/2 |
+| BM25 + Embedding RRF | 0.9333 | 1.0000 | 0.9556 | 2/2 |
 
-在这套很小的评测集上，Embedding 把 q03 从第 3 名提升到第 1 名，Top-1 和 MRR 更高；但两种方法在 q16、q17 这类“知识库没有答案”的问题上仍会返回相似片段，说明仅靠相似度排序不能完成拒答，后续需要阈值、重排或 LLM 依据上下文判断。
+在这套很小的评测集上，Embedding 把 q03 从 BM25 的第 2 名提升到第 1 名，Top-1 和 MRR 更高；RRF 在本集上与单独 Embedding 指标相同。三种方法在 q16、q17 这类“知识库没有答案”的问题上仍会返回片段，说明仅靠检索排序不能完成拒答，仍需 LLM 依据上下文判断。
+
+## 混合检索（RRF）
+
+`app/hybrid.py` 将 BM25 和 Embedding 的排名按 Reciprocal Rank Fusion 融合：每个结果贡献 `1 / (rrf_k + rank)`，默认 `rrf_k=60`、`candidate_k=10`。它只使用排名，不需要把 BM25 和余弦分数强行归一化。
+
+```powershell
+./.venv/Scripts/python.exe eval/evaluate_hybrid.py --local-files-only
+```
+
+结果写入 `eval/results/hybrid_rrf.json`。当前小评测集上单独 Embedding 已把 q03 排到第一，三种方法 Hit@3 都达到 1.0，因此 RRF 没有带来额外指标提升；保留三种可选模式的意义是可按任务与后续更大语料做对比，而不是宣称混合一定更好。
 
 ## 评测与验收目标
 

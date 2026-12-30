@@ -1,9 +1,12 @@
-from typing import Any
+import os
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from app.agent import run_agent
+from app.embedding_retrieval import EmbeddingIndex
+from app.hybrid import HybridIndex
 from app.ingest import chunk_documents
 from app.llm import LLMConfigurationError, LLMError, OpenAICompatibleLLM
 from app.qa import NO_EVIDENCE_ANSWER, answer_question
@@ -13,6 +16,7 @@ app = FastAPI(title="agent-kb")
 app.state.chunks = []
 app.state.index = BM25Index([])
 app.state.llm = None
+app.state.retriever = "bm25"
 
 
 class DocumentInput(BaseModel):
@@ -24,11 +28,13 @@ class IngestRequest(BaseModel):
     documents: list[DocumentInput]
     chunk_size: int = Field(default=500, gt=0)
     overlap: int = Field(default=50, ge=0)
+    retriever: Literal["bm25", "embedding", "hybrid"] = "bm25"
 
 
 class IngestResponse(BaseModel):
     document_count: int
     chunk_count: int
+    retriever: str
 
 
 class SearchRequest(BaseModel):
@@ -45,6 +51,7 @@ class SearchResult(BaseModel):
 
 class SearchResponse(BaseModel):
     query: str
+    retriever: str
     results: list[SearchResult]
 
 
@@ -102,11 +109,33 @@ def ingest(request: IngestRequest):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    try:
+        if request.retriever == "bm25":
+            index = BM25Index(chunks)
+        else:
+            local_only = os.getenv(
+                "EMBEDDING_LOCAL_FILES_ONLY", "1"
+            ).strip().lower() not in {"0", "false", "no"}
+            embedding_index = EmbeddingIndex(chunks, local_files_only=local_only)
+            if request.retriever == "embedding":
+                index = embedding_index
+            else:
+                index = HybridIndex(BM25Index(chunks), embedding_index)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"failed to initialize {request.retriever} index: {exc}",
+        ) from exc
+
     app.state.chunks = chunks
-    app.state.index = BM25Index(chunks)
+    app.state.index = index
+    app.state.retriever = request.retriever
     return IngestResponse(
         document_count=len(documents),
         chunk_count=len(chunks),
+        retriever=request.retriever,
     )
 
 
@@ -114,7 +143,11 @@ def ingest(request: IngestRequest):
 def search(request: SearchRequest):
     """Search the current in-memory index and return Top-k chunks."""
     results = app.state.index.search(request.query, top_k=request.top_k)
-    return SearchResponse(query=request.query, results=results)
+    return SearchResponse(
+        query=request.query,
+        retriever=app.state.retriever,
+        results=results,
+    )
 
 
 def _get_llm():
